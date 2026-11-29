@@ -1,0 +1,61 @@
+---
+- name: Reboot AZURE01
+  hosts: AZURE01
+  become: true
+  gather_facts: false
+
+  tasks:
+    - name: Reboot Azure server
+      ansible.builtin.reboot:
+        reboot_timeout: 120
+        connect_timeout: 10
+        post_reboot_delay: 5
+        test_command: whoami
+
+    - name: Verify nginx service
+      ansible.builtin.command: systemctl is-active nginx
+      register: nginx_status
+      until: nginx_status.stdout == "active"
+      retries: 5
+      delay: 2
+      changed_when: false
+
+    - name: Verify node exporter service
+      ansible.builtin.command: systemctl is-active node_exporter
+      register: exporter_status
+      until: exporter_status.stdout == "active"
+      retries: 5
+      delay: 2
+      changed_when: false
+
+    - name: Wait for nginx port 80
+      ansible.builtin.wait_for:
+        host: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
+        port: 80
+        timeout: 20
+      delegate_to: localhost
+      become: false
+
+    - name: Wait for node exporter port 9100
+      ansible.builtin.wait_for:
+        host: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
+        port: 9100
+        timeout: 20
+      delegate_to: localhost
+      become: false
+
+    - name: Verify nginx HTTP response
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[inventory_hostname]['ansible_host'] }}/"
+        status_code: 200
+        timeout: 10
+      delegate_to: localhost
+      become: false
+
+    - name: Verify node exporter metrics endpoint
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[inventory_hostname]['ansible_host'] }}:9100/metrics"
+        status_code: 200
+        timeout: 10
+      delegate_to: localhost
+      become: false
