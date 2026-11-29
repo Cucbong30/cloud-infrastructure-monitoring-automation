@@ -1,0 +1,31 @@
+---
+- name: Recover Nginx on AZURE01
+  hosts: AZURE01
+  gather_facts: false
+
+  tasks:
+    - name: Restart nginx service
+      ansible.builtin.command: sudo -n systemctl restart nginx
+      register: restart_result
+      changed_when: true
+
+    - name: Wait for nginx port 80
+      ansible.builtin.wait_for:
+        host: "{{ hostvars[inventory_hostname]['ansible_host'] }}"
+        port: 80
+        timeout: 15
+      delegate_to: localhost
+      become: false
+
+    - name: Verify nginx HTTP response
+      ansible.builtin.uri:
+        url: "http://{{ hostvars[inventory_hostname]['ansible_host'] }}/"
+        method: GET
+        status_code: 200
+        timeout: 10
+      register: nginx_http
+      until: nginx_http.status == 200
+      retries: 3
+      delay: 2
+      delegate_to: localhost
+      become: false
