@@ -47,7 +47,7 @@ Phạm vi kiểm tra:
 
 **Minh chứng:**
 
-![SSH and Vault Security](../screenshots/08-ssh-vault-security.png)
+![SSH and Vault Security](../screenshots/03-credential-security/08-ssh-vault-security.png)
 
 ## 3. SSH Authentication Audit
 
@@ -82,7 +82,7 @@ Phạm vi kiểm tra:
 
 **Minh chứng:**
 
-![SSH Authentication Audit](../screenshots/09-ssh-security-baseline.png)
+![SSH Authentication Audit](../screenshots/03-credential-security/09-ssh-security-baseline.png)
 
 ## 4. WinRM Security Audit
 
@@ -124,7 +124,7 @@ Phạm vi kiểm tra:
 
 **Minh chứng:**
 
-![WinRM Security Audit](../screenshots/10-winrm-security-baseline.png)
+![WinRM Security Audit](../screenshots/03-credential-security/10-winrm-security-baseline.png)
 
 ## 5. Tổng hợp các vấn đề bảo mật
 
