@@ -2,7 +2,7 @@
 
 ## 1. Mục đích
 
-Đánh giá mức độ bảo mật của thông tin xác thực và các phương thức kết nối quản trị được sử dụng trong hệ thống Infrastructure Automation.
+Kiểm tra bảo mật thông tin xác thực và các phương thức kết nối quản trị đang sử dụng trong hệ thống Infrastructure Automation.
 
 Phạm vi kiểm tra:
 
@@ -43,7 +43,7 @@ Phạm vi kiểm tra:
 - Public Keys được thiết lập quyền truy cập phù hợp.
 - Vault Password File và Vault Configuration được giới hạn quyền truy cập.
 - Vault Password File có kích thước 4 byte, cho thấy mật khẩu có khả năng quá ngắn và cần được tăng cường.
-- Không hiển thị hoặc ghi lại nội dung mật khẩu và Private Key trong quá trình kiểm tra.
+- Không hiển thị nội dung mật khẩu hoặc Private Key trong quá trình kiểm tra.
 
 **Minh chứng:**
 
@@ -67,7 +67,7 @@ Phạm vi kiểm tra:
 - Không cho phép xác thực bằng mật khẩu rỗng.
 - AZURE01 đã vô hiệu hóa Password Authentication.
 - MON01, WEB01 và APP01 vẫn cho phép Password Authentication.
-- Root Login chưa bị vô hiệu hóa hoàn toàn.
+- Root Login không cho phép xác thực bằng mật khẩu nhưng chưa bị vô hiệu hóa hoàn toàn.
 - MaxAuthTries đang sử dụng giá trị 6 và cần được xem xét giảm xuống.
 - Cấu hình SSH Authentication của MGMT01 chưa được kiểm tra trong bước này.
 
@@ -111,8 +111,8 @@ Phạm vi kiểm tra:
 - Basic Authentication đang được kích hoạt.
 - AllowUnencrypted đang được bật, cho phép các kết nối không mã hóa.
 - WinRM Listener chưa được giới hạn theo giao diện mạng.
-- Hệ thống Ansible hiện sử dụng NTLM để kết nối quản trị WIN01.
-- Cần kiểm tra khả năng mã hóa thông điệp của NTLM trước khi thay đổi cấu hình WinRM.
+- Ansible hiện sử dụng NTLM để kết nối quản trị WIN01.
+- NTLM hỗ trợ mã hóa thông điệp trên kết nối HTTP. Cần kiểm tra cấu hình thực tế của Ansible trước khi vô hiệu hóa AllowUnencrypted.
 
 ### 4.3. Phương án đề xuất
 
@@ -133,16 +133,16 @@ Phạm vi kiểm tra:
 | CS-01 | Vault Password có khả năng quá ngắn | MON01 | Open |
 | CS-02 | Password Authentication còn được bật | MON01, WEB01, APP01 | Open |
 | CS-03 | Root Login chưa bị vô hiệu hóa hoàn toàn | MON01, WEB01, APP01, AZURE01 | Open |
-| CS-04 | MaxAuthTries chưa được giới hạn chặt chẽ | Linux Servers đã kiểm tra | Open |
+| CS-04 | MaxAuthTries cần được rà soát | Linux Servers đã kiểm tra | Open |
 | CS-05 | WinRM AllowUnencrypted được bật | WIN01 | Open |
 | CS-06 | WinRM Basic Authentication được bật | WIN01 | Open |
-| CS-07 | WinRM Listener và phạm vi truy cập chưa được giới hạn | WIN01 | Open |
+| CS-07 | WinRM Listener lắng nghe trên nhiều giao diện mạng | WIN01 | Open |
 | CS-08 | Chưa kiểm tra SSH Authentication | MGMT01 | Pending Audit |
 
 ## 6. Nguyên tắc bảo mật thông tin xác thực
 
 - Không lưu Private Key, Password hoặc API Token trong Git Repository.
-- Sử dụng Ansible Vault để bảo vệ thông tin xác thực nhạy cảm.
+- Sử dụng Ansible Vault để bảo vệ thông tin xác thực.
 - Giới hạn quyền truy cập các file chứa thông tin xác thực.
 - Không đưa thông tin nhạy cảm vào hình ảnh minh chứng.
 - Kiểm thử kết nối quản trị sau mỗi thay đổi bảo mật.
@@ -152,8 +152,8 @@ Phạm vi kiểm tra:
 
 Đã thực hiện kiểm tra quyền truy cập SSH Key, Ansible Vault, cấu hình SSH Authentication trên bốn máy chủ Linux và WinRM trên WIN01.
 
-Kết quả cho thấy quyền truy cập các file chứa thông tin xác thực đã được giới hạn phù hợp. Tuy nhiên, vẫn còn một số cấu hình xác thực cần được tăng cường để giảm thiểu rủi ro bảo mật.
+Quyền truy cập các file chứa thông tin xác thực đã được thiết lập phù hợp. Các vấn đề còn tồn tại chủ yếu liên quan đến độ mạnh của Vault Password, cấu hình SSH Authentication và WinRM.
 
-Các vấn đề phát hiện sẽ được xử lý và kiểm thử trong giai đoạn Security Hardening tiếp theo.
+Các vấn đề trên sẽ được xử lý và kiểm thử trong giai đoạn Security Hardening.
 
-Tại thời điểm kiểm tra, chưa thực hiện thay đổi cấu hình bảo mật.
+Tại thời điểm kiểm tra, chưa thực hiện thay đổi cấu hình bảo mật trên các máy chủ.
