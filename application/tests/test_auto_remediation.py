@@ -619,6 +619,235 @@ def test_high_reboot_opens_an_incident_and_does_not_run(seeded):
         assert db.session.scalar(select(ApprovalRequest).where(ApprovalRequest.alert_id == alert.id)) is None
 
 
+def test_running_incident_is_not_duplicated_by_another_alert(seeded):
+    from app.models import utcnow
+    from app.services.incidents import enter_progress
+
+    _enable(seeded)
+    now = utcnow()
+    with seeded.app_context():
+        server = db.session.scalar(select(Server).where(Server.name == "AZURE01"))
+        reboot = Incident(
+            server_id=server.id,
+            action_key="reboot_server",
+            status="open",
+            remediation_type="manual",
+            retry_count=0,
+            manual_required=False,
+            verification_failed=False,
+            blocked=False,
+            opened_at=now,
+        )
+        db.session.add(reboot)
+        db.session.commit()
+        enter_progress(reboot, "reboot_server started.")
+        db.session.commit()
+        alert = Alert(
+            server_id=server.id,
+            fingerprint="fp-nginx-during-reboot",
+            alert_name="nginx_down",
+            severity="critical",
+            status="firing",
+            summary="nginx_down",
+            starts_at=now,
+            created_at=now,
+        )
+        db.session.add(alert)
+        db.session.commit()
+        assert maybe_remediate(alert) is None
+        active = db.session.scalars(
+            select(Incident).where(
+                Incident.server_id == server.id,
+                Incident.status.in_(("open", "acknowledged", "in_progress")),
+            )
+        ).all()
+        assert [row.action_key for row in active] == ["reboot_server"]
+        assert (
+            db.session.scalar(
+                select(func.count()).select_from(AutomationJob).where(AutomationJob.server_id == server.id)
+            )
+            == 0
+        )
+
+
+def test_same_action_reuses_one_open_incident(seeded):
+    from app.models import utcnow
+    from app.services.remediation import _create_incident
+
+    now = utcnow()
+    with seeded.app_context():
+        server = db.session.scalar(select(Server).where(Server.name == "WEB01"))
+        first_alert = Alert(
+            server_id=server.id,
+            fingerprint="fp-dup-a",
+            alert_name="nginx_down",
+            severity="critical",
+            status="firing",
+            summary="nginx_down",
+            starts_at=now,
+            created_at=now,
+        )
+        second_alert = Alert(
+            server_id=server.id,
+            fingerprint="fp-dup-b",
+            alert_name="NginxDown",
+            severity="critical",
+            status="firing",
+            summary="NginxDown",
+            starts_at=now,
+            created_at=now,
+        )
+        db.session.add_all([first_alert, second_alert])
+        db.session.commit()
+        first = _create_incident(server, first_alert, "restart_nginx")
+        second = _create_incident(server, second_alert, "restart_nginx")
+        assert second.id == first.id
+        assert (
+            db.session.scalar(
+                select(func.count()).select_from(Incident).where(
+                    Incident.server_id == server.id,
+                    Incident.action_key == "restart_nginx",
+                    Incident.status == "open",
+                )
+            )
+            == 1
+        )
+
+
+def test_reboot_verification_uses_mon01_when_the_portal_cannot_reach_exporter(seeded, monkeypatch):
+    from app.services.checks import _verify_reboot
+
+    seeded.config["AZURE01_IP"] = "203.0.113.10"
+    seeded.config["AZURE01_NGINX_URL"] = "http://203.0.113.10/"
+    seeded.config["AZURE01_EXPORTER"] = "203.0.113.10:9100"
+    seeded.config["REBOOT_VERIFY_ATTEMPTS"] = 1
+    seeded.config["REBOOT_VERIFY_PAUSE_SECONDS"] = 0
+    monkeypatch.setattr("app.services.checks.tcp_probe", lambda host, port, timeout=3: (True, 10))
+
+    def http_recovery(url, timeout=3):
+        if url.endswith(":9100/metrics"):
+            return False, "did not respond"
+        return True, "HTTP 200 (20 ms)"
+
+    seen = []
+    monkeypatch.setattr("app.services.checks.http_recovery", http_recovery)
+    monkeypatch.setattr(
+        "app.executors.ansible.controller_http_status",
+        lambda url, timeout=5: seen.append(url) or 200,
+    )
+    with seeded.app_context():
+        ok, detail = _verify_reboot(server=None)
+    assert ok is True
+    assert seen == ["http://203.0.113.10:9100/metrics"]
+    assert "HTTP 200 from MON01" in detail
+    assert "Nginx HTTP 200" in detail
+
+
+def test_reboot_verification_records_the_exporter_failure(seeded, monkeypatch):
+    from app.services.checks import _verify_reboot
+
+    seeded.config["AZURE01_IP"] = "203.0.113.10"
+    seeded.config["AZURE01_NGINX_URL"] = "http://203.0.113.10/"
+    seeded.config["AZURE01_EXPORTER"] = "203.0.113.10:9100"
+    seeded.config["REBOOT_VERIFY_ATTEMPTS"] = 1
+    seeded.config["REBOOT_VERIFY_PAUSE_SECONDS"] = 0
+    monkeypatch.setattr("app.services.checks.tcp_probe", lambda host, port, timeout=3: (True, 10))
+    monkeypatch.setattr(
+        "app.services.checks.http_recovery",
+        lambda url, timeout=3: (False, "did not respond") if ":9100" in url else (True, "HTTP 200 (20 ms)"),
+    )
+    monkeypatch.setattr("app.executors.ansible.controller_http_status", lambda url, timeout=5: None)
+    monkeypatch.setattr("app.executors.ansible.azure_node_exporter_localhost_status", lambda timeout=20: None)
+    with seeded.app_context():
+        ok, detail = _verify_reboot(server=None)
+    assert ok is False
+    assert "Node Exporter" in detail
+    assert "MON01 saw no response" in detail
+    assert "AZURE01 localhost saw no response" in detail
+
+
+def test_reboot_verification_accepts_exporter_on_the_server_itself(seeded, monkeypatch):
+    from app.services.checks import _verify_reboot
+
+    seeded.config["AZURE01_IP"] = "203.0.113.10"
+    seeded.config["AZURE01_NGINX_URL"] = "http://203.0.113.10/"
+    seeded.config["AZURE01_EXPORTER"] = "203.0.113.10:9100"
+    seeded.config["REBOOT_VERIFY_ATTEMPTS"] = 1
+    seeded.config["REBOOT_VERIFY_PAUSE_SECONDS"] = 0
+    monkeypatch.setattr("app.services.checks.tcp_probe", lambda host, port, timeout=3: (True, 10))
+    monkeypatch.setattr(
+        "app.services.checks.http_recovery",
+        lambda url, timeout=3: (False, "did not respond") if ":9100" in url else (True, "HTTP 200 (20 ms)"),
+    )
+    monkeypatch.setattr("app.executors.ansible.controller_http_status", lambda url, timeout=5: 0)
+    monkeypatch.setattr("app.executors.ansible.azure_node_exporter_localhost_status", lambda timeout=20: 200)
+    with seeded.app_context():
+        ok, detail = _verify_reboot(server=None)
+    assert ok is True
+    assert "HTTP 200 on AZURE01 localhost" in detail
+    assert "Nginx HTTP 200" in detail
+
+
+def test_committed_reboot_incident_keeps_its_action(seeded):
+    from app.models import utcnow
+    from app.services.remediation import _bind_incident, _open_manual_incident
+
+    now = utcnow()
+    with seeded.app_context():
+        server = db.session.scalar(select(Server).where(Server.name == "AZURE01"))
+        incident = _open_manual_incident(server, "reboot_server", None)
+        approval = ApprovalRequest(
+            server_id=server.id,
+            incident_id=incident.id,
+            action_key="reboot_server",
+            service="Host",
+            risk="HIGH",
+            parameters_json="{}",
+            mode="MANUAL",
+            status="PENDING_APPROVAL",
+            requester_name="admin",
+            requester_role="admin",
+            final_status="PENDING_APPROVAL",
+            execution_result="NOT_RUN",
+            verification_result="NOT_RUN",
+            requested_at=now,
+            expires_at=now,
+        )
+        db.session.add(approval)
+        db.session.commit()
+        _bind_incident(incident, server, "restart_nginx")
+        assert incident.action_key == "reboot_server"
+
+
+def test_successful_verification_clears_the_earlier_failure(seeded):
+    from app.services.remediation import _apply_manual_incident, _open_manual_incident
+
+    with seeded.app_context():
+        server = db.session.scalar(select(Server).where(Server.name == "AZURE01"))
+        incident = _open_manual_incident(server, "reboot_server", None)
+        incident.verification_failed = True
+        incident.manual_required = True
+        incident.reason = "verification_failed"
+        job = AutomationJob(
+            server_id=server.id,
+            incident_id=incident.id,
+            trigger_source="manual",
+            executor="ansible",
+            action_key="reboot_server",
+            status="succeeded",
+            final_status="SUCCESS",
+            verification_result="passed",
+            exit_code=0,
+        )
+        db.session.add(job)
+        db.session.commit()
+        _apply_manual_incident(incident, job)
+        assert incident.status == "resolved"
+        assert incident.reason == "success"
+        assert incident.verification_failed is False
+        assert incident.manual_required is False
+
+
 def test_each_target_verification_failure_does_not_retry(seeded):
     from app.presentation import job_outcome_label
 

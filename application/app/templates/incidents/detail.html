@@ -3,7 +3,7 @@
 {% block content %}
 <div class="d-flex justify-content-between align-items-start mb-3">
   <div>
-    <h1 class="h3 mb-1">INC-{{ '%03d'|format(incident.id) }} – {{ incident.alert.summary if incident.alert and incident.alert.summary else incident.action_key }}</h1>
+    <h1 class="h3 mb-1">INC-{{ '%03d'|format(incident.id) }} – {% if incident.alert and incident.alert.summary %}{{ incident.alert.summary }}{% elif not incident.alert_id and incident.remediation_type == 'manual' %}Manual Remediation{% else %}{{ incident.action_key }}{% endif %}</h1>
     <p class="text-secondary mb-0">{{ incident.server.name if incident.server else '—' }} · {{ incident.server.environment if incident.server else '—' }}</p>
   </div>
   <span class="incident-status incident-{{ incident.status }}">{{ incident_status_label(incident.status) }}</span>
@@ -12,7 +12,9 @@
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Severity</div><strong>{{ incident.severity or '—' }}</strong></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Risk</div>{% if risk %}<strong class="risk-pill risk-{{ risk }}">{{ risk|upper }}</strong>{% else %}<strong>—</strong>{% endif %}</div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Remediation Action</div><strong>{{ action_label }}</strong>{% if cause_label %}<div class="small text-secondary">Cause: {{ cause_label }}</div>{% endif %}</div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Source</div><strong>{% if incident.alert_id %}Monitoring Alert{% else %}Manual Remediation{% endif %}</strong></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Remediation Type</div><strong>{{ 'Automatic' if incident.remediation_type == 'automatic' else ('Manual' if incident.remediation_type == 'manual' else '—') }}</strong></div></div></div>
+  <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Approval Status</div><strong>{% if pending_approval %}{{ pending_approval.status }}{% elif approvals %}{{ approvals[0].status }}{% elif approval_required %}Not requested{% else %}Not required{% endif %}</strong></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Assigned To</div><strong>{{ incident.acknowledger.username if incident.acknowledger else (incident.starter.username if incident.starter else '—') }}</strong></div></div></div>
   <div class="col-md-3"><div class="card h-100"><div class="card-body"><div class="text-secondary">Related Job</div><strong>{% if latest_job %}<a href="{{ url_for('automation.detail', job_id=latest_job.id) }}">JOB-{{ '%03d'|format(latest_job.id) }}</a>{% else %}—{% endif %}</strong></div></div></div>
 </div>
@@ -52,7 +54,7 @@
           <label class="text-secondary mb-0" for="action-key">Action</label>
           <select class="form-select form-select-sm w-auto" name="action_key" id="action-key">
             {% for choice in choices %}
-              <option value="{{ choice.action_key }}" {% if not choice.allowed %}disabled{% endif %} {% if choice.selected %}selected{% endif %}>{{ choice.label }} · {{ choice.risk|upper }}{% if choice.risk != 'low' %} · Approval{% endif %}</option>
+              <option value="{{ choice.action_key }}" data-risk="{{ choice.risk }}" {% if not choice.allowed %}disabled{% endif %} {% if choice.selected %}selected{% endif %}>{{ choice.label }} · {{ choice.risk|upper }}{% if choice.risk != 'low' %} · Approval{% endif %}</option>
             {% endfor %}
           </select>
           {% if selected_action.risk != 'low' %}
@@ -61,6 +63,18 @@
             <button class="btn btn-primary" id="run-remediation" type="submit">Run remediation</button>
           {% endif %}
         </form>
+        <script>
+          (function () {
+            var select = document.getElementById("action-key");
+            var button = document.getElementById("request-approval") || document.getElementById("run-remediation");
+            if (!select || !button) return;
+            select.addEventListener("change", function () {
+              var option = select.options[select.selectedIndex];
+              var risk = option ? option.getAttribute("data-risk") : "low";
+              button.textContent = risk && risk !== "low" ? "Request " + "Approval" : "Run remediation";
+            });
+          })();
+        </script>
       {% endif %}
       {% if high_locked %}
         <span class="text-secondary">Only an admin can request this HIGH action.</span>

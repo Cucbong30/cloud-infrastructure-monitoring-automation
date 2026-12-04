@@ -50,7 +50,7 @@ RECOVERY_CRITERIA = {
     "restart_container": "Application HTTP 200 on port 8080",
     "restart_windows_exporter": "Metrics HTTP 200 on port 9182",
     "restart_docker_service": "Docker active, container running, and HTTP 200",
-    "reboot_server": "SSH is back and Nginx HTTP 200",
+    "reboot_server": "SSH is back, Nginx HTTP 200, and Node Exporter HTTP 200",
 }
 
 
@@ -258,29 +258,74 @@ def verify_recovery(server, action_key):
     return False, detail
 
 
+def _exporter_recovery(url):
+    """Node Exporter is not published to the portal host. MON01 is the check that can reach it."""
+    ok, detail = http_recovery(url, timeout=3)
+    if ok:
+        return True, detail
+    from app.executors.ansible import controller_http_status
+
+    code = controller_http_status(url, timeout=5)
+    if code == 200:
+        return True, "HTTP 200 from MON01"
+    from app.executors.ansible import azure_node_exporter_localhost_status
+
+    local = azure_node_exporter_localhost_status()
+    if local == 200:
+        return True, "HTTP 200 on AZURE01 localhost"
+    seen = "no response" if code in {None, 0} else f"HTTP {code}"
+    local_seen = "no response" if local in {None, 0} else f"HTTP {local}"
+    return False, f"{detail}; MON01 saw {seen}; AZURE01 localhost saw {local_seen}"
+
+
+def _exporter_metrics_url(settings, host):
+    raw = (settings.get("exporter") or "").strip()
+    if "://" in raw:
+        return raw if raw.rstrip("/").endswith("/metrics") else raw.rstrip("/") + "/metrics"
+    if ":" in raw:
+        exporter_host, _, port = raw.rpartition(":")
+        if exporter_host and port.isdigit():
+            return f"http://{exporter_host}:{port}/metrics"
+    if host and host != "0.0.0.0":
+        return f"http://{host}:9100/metrics"
+    return ""
+
+
 def _verify_reboot(server):
-    """A reboot is verified only after SSH and Nginx answer again."""
+    """A reboot is verified only after SSH, Nginx, and Node Exporter answer again."""
     from app.services.inventory import azure_settings
 
     settings = azure_settings()
     host = settings.get("ip") or ""
     url = settings.get("nginx_url") or ""
-    if not host or host == "0.0.0.0" or not url:
+    exporter_url = _exporter_metrics_url(settings, host)
+    if not host or host == "0.0.0.0" or not url or not exporter_url:
         return False, "AZURE01 reboot has no address to check after startup."
     attempts = max(1, int(current_app.config.get("REBOOT_VERIFY_ATTEMPTS", 6)))
     pause = max(0, float(current_app.config.get("REBOOT_VERIFY_PAUSE_SECONDS", 5)))
-    detail = "AZURE01 has not finished rebooting. SSH :22 or Nginx :80 is not up yet."
+    detail = "AZURE01 has not finished rebooting. SSH :22, Nginx :80, or Node Exporter :9100 is not up yet."
     for attempt in range(attempts):
         ssh_ok, _latency = tcp_probe(host, 22, timeout=3)
         http_ok, http_detail = (False, "")
+        exporter_ok, exporter_detail = (False, "")
         if ssh_ok:
             http_ok, http_detail = http_recovery(url, timeout=3)
         if ssh_ok and http_ok:
-            return True, f"AZURE01 is back. SSH :22 is up and Nginx {http_detail}."
+            exporter_ok, exporter_detail = _exporter_recovery(exporter_url)
+        if ssh_ok and http_ok and exporter_ok:
+            return True, (
+                f"AZURE01 is back. SSH :22 is up, Nginx {http_detail}, "
+                f"and Node Exporter {exporter_detail}."
+            )
         if not ssh_ok:
             detail = "AZURE01 is rebooting. SSH :22 is not up yet."
-        else:
+        elif not http_ok:
             detail = "AZURE01 SSH is up. Waiting for Nginx :80 before verification can pass."
+        else:
+            detail = (
+                "AZURE01 SSH and Nginx are up. "
+                f"Node Exporter check did not pass ({exporter_detail})."
+            )
         if attempt < attempts - 1 and pause:
             time.sleep(pause)
     return False, detail

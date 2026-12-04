@@ -4,7 +4,7 @@ from sqlalchemy import func, select
 
 from app.executors.base import ExecutionResult
 from app.extensions import db
-from app.models import ApprovalRequest, AuditLog, AutomationJob, Server, User, utcnow
+from app.models import ApprovalRequest, AuditLog, AutomationJob, Incident, Server, User, utcnow
 from tests.conftest import login, post_csrf
 
 
@@ -202,7 +202,26 @@ def test_operator_cannot_request_or_approve_a_high_risk_action(seeded, client, m
     approval_id = _approval_id(_post_action(client, server_id, "reboot_server", "Host"))
     with seeded.app_context():
         assert _jobs() == before
-        assert db.session.get(ApprovalRequest, approval_id).job_id is None
+        approval = db.session.get(ApprovalRequest, approval_id)
+        assert approval.job_id is None
+        assert approval.status == "PENDING_APPROVAL"
+        incident = db.session.get(Incident, approval.incident_id)
+        assert incident.alert_id is None
+        assert incident.remediation_type == "manual"
+        assert incident.action_key == "reboot_server"
+        assert incident.status == "open"
+        incident_id = incident.id
+    again = _approval_id(_post_action(client, server_id, "reboot_server", "Host"))
+    assert again == approval_id
+    approval_page = client.get(f"/automation/approvals/{approval_id}")
+    assert f"/incidents/{incident_id}".encode() in approval_page.data
+    incident_page = client.get(f"/incidents/{incident_id}")
+    assert b"Manual Remediation" in incident_page.data
+    assert b"PENDING_APPROVAL" in incident_page.data
+    assert b"HIGH" in incident_page.data
+    assert b"reboot_server" in incident_page.data
+    with seeded.app_context():
+        assert db.session.scalar(select(func.count()).select_from(Incident).where(Incident.action_key == "reboot_server")) == 1
     denied_again = post_csrf(client, "/logout", {}, page="/dashboard")
     assert denied_again.status_code == 302
     login(client, "operator")

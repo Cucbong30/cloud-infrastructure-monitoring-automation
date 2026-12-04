@@ -63,10 +63,15 @@
     }
     function paintRisk(action) {
       const risk = document.getElementById("action-risk");
-      if (!risk) return;
       const level = actionRisks[action] || "LOW";
-      risk.textContent = level;
-      risk.className = "risk-pill risk-" + level.toLowerCase();
+      if (risk) {
+        risk.textContent = level;
+        risk.className = "risk-pill risk-" + level.toLowerCase();
+      }
+      const button = document.getElementById("execute-button");
+      if (button) {
+        button.value = level === "LOW" ? "Trigger remediation" : "Request Approval";
+      }
     }
     function alignManualForm() {
       if (!serverSelect || !serviceSelect || !actionSelect) return;

@@ -1,5 +1,6 @@
 import os
 import re
+import shlex
 import subprocess
 import time
 
@@ -76,6 +77,101 @@ def controller_port_open(host, port, timeout=2):
         ok = False
     _PORT_CACHE[(host, port)] = (time.monotonic(), ok)
     return ok, None
+
+
+def controller_http_status(url, timeout=5):
+    """HTTP status from MON01 for a configured AZURE01 check. No other URL is accepted."""
+    if url not in _azure_probe_urls():
+        return None
+    config = current_app.config
+    user = (config.get("ANSIBLE_CONTROLLER_USER") or "").strip()
+    controller = (config.get("ANSIBLE_CONTROLLER_HOST") or CONTROLLER_HOST).strip()
+    key_file = (config.get("ANSIBLE_CONTROLLER_KEY") or "").strip()
+    if controller != CONTROLLER_HOST or not TOKEN_RE.fullmatch(user or ""):
+        return None
+    seconds = max(1, min(int(timeout or 5), 10))
+    remote = (
+        "curl -sS -o /dev/null -w 'CODE:%{http_code}' "
+        f"--max-time {seconds} --connect-timeout {seconds} {shlex.quote(url)}"
+    )
+    command = [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=accept-new",
+        "-o",
+        "ConnectTimeout=4",
+    ]
+    command.extend(_local_identity(key_file))
+    command.extend([f"{user}@{controller}", remote])
+    try:
+        completed = subprocess.run(
+            command,
+            env=os.environ.copy(),
+            capture_output=True,
+            text=True,
+            timeout=seconds + 15,
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+        return None
+    match = re.search(r"CODE:(\d{3})", completed.stdout or "")
+    if match is None:
+        return None
+    return int(match.group(1))
+
+
+def azure_node_exporter_localhost_status(timeout=20):
+    """HTTP status of Node Exporter on AZURE01 itself. This does not reboot the server."""
+    config = current_app.config
+    user = (config.get("ANSIBLE_CONTROLLER_USER") or "").strip()
+    controller = (config.get("ANSIBLE_CONTROLLER_HOST") or CONTROLLER_HOST).strip()
+    key_file = (config.get("ANSIBLE_CONTROLLER_KEY") or "").strip()
+    if controller != CONTROLLER_HOST or not TOKEN_RE.fullmatch(user or ""):
+        return None
+    remote = (
+        "ansible AZURE01 -i /etc/ansible/hosts -m ansible.builtin.uri "
+        "-a 'url=http://127.0.0.1:9100/metrics method=GET status_code=200 timeout=5' -o"
+    )
+    command = [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=accept-new",
+        "-o",
+        "ConnectTimeout=4",
+    ]
+    command.extend(_local_identity(key_file))
+    command.extend([f"{user}@{controller}", remote])
+    try:
+        completed = subprocess.run(
+            command,
+            env=os.environ.copy(),
+            capture_output=True,
+            text=True,
+            timeout=max(10, int(timeout or 20)),
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+        return None
+    text = completed.stdout or ""
+    if "SUCCESS" not in text:
+        return None
+    match = re.search(r'"status":\s*(\d+)', text)
+    if match is None:
+        return None
+    return int(match.group(1))
+
+
+def _azure_probe_urls():
+    ip = (current_app.config.get("AZURE01_IP") or "").strip()
+    from app.validation import valid_ip
+
+    if not valid_ip(ip) or ip == "0.0.0.0":
+        return set()
+    return {f"http://{ip}/", f"http://{ip}:9100/metrics"}
 
 
 _TASK_HEADER = re.compile(r"^TASK \[(?P<name>[^\]]+)\]", re.MULTILINE)

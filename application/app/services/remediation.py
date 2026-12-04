@@ -6,7 +6,7 @@ from flask import current_app
 from sqlalchemy import select
 
 from app.extensions import db
-from app.models import Alert, AuditLog, AutomationJob, Incident, Server, utcnow
+from app.models import Alert, ApprovalRequest, AuditLog, AutomationJob, Incident, Server, utcnow
 from app.services.audit import record
 from app.services.automation import AutomationRejected, RemediationUnavailable, dispatch, enqueue_job
 from app.executors.actions import SERVICE_LABELS, action_risk
@@ -38,6 +38,18 @@ LAB_ACTIONS = {name: items[0] for name, items in TARGET_ACTIONS.items()}
 def actions_for(server_name):
     return list(TARGET_ACTIONS.get((server_name or "").upper(), []))
 _AUTO_LOCK = threading.Lock()
+_INCIDENT_GUARD = threading.Lock()
+_INCIDENT_LOCKS = {}
+
+
+def _incident_lock(server_id):
+    """One create at a time for a target, so two alerts cannot open two incidents."""
+    with _INCIDENT_GUARD:
+        lock = _INCIDENT_LOCKS.get(server_id)
+        if lock is None:
+            lock = threading.Lock()
+            _INCIDENT_LOCKS[server_id] = lock
+        return lock
 _AUTO_RUNNING = set()
 
 
@@ -286,11 +298,27 @@ def trigger_manual_remediation(
     )
     from app.services.incidents import enter_progress
 
-    enter_progress(incident, f"{action_key} started.", actor=actor_row, job_id=job.id)
+    enter_progress(
+        incident,
+        f"{action_key} started.",
+        actor=actor_row,
+        job_id=job.id,
+        approval_id=None if approval_request is None else approval_request.id,
+    )
     db.session.commit()
     job = dispatch(job.id, actor=actor_row)
     _apply_manual_incident(incident, job)
     return job
+
+
+def _incident_already_committed(incident):
+    """A reboot incident that already has a job or approval must not be turned into another action."""
+    if db.session.scalar(select(AutomationJob.id).where(AutomationJob.incident_id == incident.id)) is not None:
+        return True
+    return (
+        db.session.scalar(select(ApprovalRequest.id).where(ApprovalRequest.incident_id == incident.id))
+        is not None
+    )
 
 
 def _bind_incident(incident, server, action_key):
@@ -298,6 +326,8 @@ def _bind_incident(incident, server, action_key):
     if incident is None or server is None or getattr(incident, "server_id", None) != server.id:
         return
     if incident.status not in {"open", "acknowledged"}:
+        return
+    if incident.action_key != action_key and _incident_already_committed(incident):
         return
     other = _current_incident(server.id, action_key)
     if other is not None and other.id != incident.id:
@@ -359,6 +389,11 @@ def _skip_duplicate(server, action_key, actor_row, triggered_by, role):
 
 
 def _open_manual_incident(server, action_key, alert_id):
+    with _incident_lock(server.id):
+        return _open_manual_incident_locked(server, action_key, alert_id)
+
+
+def _open_manual_incident_locked(server, action_key, alert_id):
     current = _current_incident(server.id, action_key)
     if current is not None:
         return current
@@ -380,7 +415,10 @@ def _open_manual_incident(server, action_key, alert_id):
     db.session.commit()
     from app.services.incidents import add_event
 
-    add_event(incident, "detected", "Service unavailable")
+    if alert is None:
+        add_event(incident, "detected", "Opened from Manual Remediation. No monitoring alert was used.")
+    else:
+        add_event(incident, "detected", "Service unavailable")
     db.session.commit()
     return incident
 
@@ -394,6 +432,9 @@ def _apply_manual_incident(incident, job):
     if final == "SUCCESS":
         add_event(incident, "resolved", "Recovery confirmed", to_status="resolved", job_id=job.id)
         incident.reason = "success"
+        incident.verification_failed = False
+        incident.manual_required = False
+        incident.blocked = False
     elif final == "VERIFICATION_FAILED":
         incident.verification_failed = True
         incident.manual_required = True
@@ -615,6 +656,17 @@ def maybe_remediate(alert):
         "incident_type": plan["incident_type"],
     }
     action_key = suggestion["action_key"]
+    busy = _overlapping_incident(server.id, action_key)
+    if busy is not None:
+        _note_duplicate(
+            alert,
+            action_key,
+            (
+                f"Incident {busy.id} is already {busy.status} for {busy.action_key} on {server.name}. "
+                "A second incident was not opened."
+            ),
+        )
+        return None
     up, _up_detail = _service_already_up(server, action_key)
     if up:
         _resolve_open_incident(server, action_key, alert, "service restored")
@@ -805,6 +857,23 @@ def _trace(server, action_key, result, reason, **extra):
     return payload
 
 
+def _overlapping_incident(server_id, action_key):
+    """Do not open a second incident while this target is already in remediation or waiting on a reboot."""
+    rows = db.session.scalars(
+        select(Incident)
+        .where(
+            Incident.server_id == server_id,
+            Incident.action_key != action_key,
+            Incident.status.in_(("open", "acknowledged", "in_progress")),
+        )
+        .order_by(Incident.id.desc())
+    ).all()
+    for row in rows:
+        if row.status == "in_progress" or row.action_key == "reboot_server":
+            return row
+    return None
+
+
 def _current_incident(server_id, action_key):
     return db.session.scalar(
         select(Incident)
@@ -836,6 +905,14 @@ def _note_terminal(alert, action_key, incident):
 
 
 def _create_incident(server, alert, action_key):
+    with _incident_lock(server.id):
+        current = _current_incident(server.id, action_key)
+        if current is not None:
+            return current
+        return _insert_incident(server, alert, action_key)
+
+
+def _insert_incident(server, alert, action_key):
     incident = Incident(
         server_id=server.id,
         alert_id=alert.id,
