@@ -156,7 +156,7 @@ RUNBOOKS.update(
             "steps": (
                 "An admin requests approval from the incident.",
                 "An admin approves on the approval page before the reboot playbook starts.",
-                "Verification waits until SSH and Nginx HTTP 200 answer again.",
+                "Verification waits until SSH, Nginx HTTP 200, and Node Exporter HTTP 200 answer again.",
             ),
         },
         "docker-verification-failed": {

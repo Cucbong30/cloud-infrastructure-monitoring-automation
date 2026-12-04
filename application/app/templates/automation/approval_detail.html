@@ -27,7 +27,7 @@
     <dt class="col-sm-3">Verification result</dt><dd class="col-sm-9">{{ approval.verification_result or 'NOT_RUN' }}</dd>
     <dt class="col-sm-3">Final status</dt><dd class="col-sm-9">{{ approval.final_status or approval.status }}</dd>
     <dt class="col-sm-3">Job</dt><dd class="col-sm-9">{% if approval.job_id %}<a href="{{ url_for('automation.detail', job_id=approval.job_id) }}">Job {{ approval.job_id }}</a>{% else %}—{% endif %}</dd>
-    <dt class="col-sm-3">Incident</dt><dd class="col-sm-9">{{ approval.incident_id or '—' }}</dd>
+    <dt class="col-sm-3">Incident</dt><dd class="col-sm-9">{% if approval.incident_id %}<a href="{{ url_for('incidents.detail', incident_id=approval.incident_id) }}">INC-{{ '%03d'|format(approval.incident_id) }}</a>{% else %}—{% endif %}</dd>
     {% if approval.decision_reason %}
       <dt class="col-sm-3">Reason</dt><dd class="col-sm-9">{{ approval.decision_reason }}</dd>
     {% endif %}

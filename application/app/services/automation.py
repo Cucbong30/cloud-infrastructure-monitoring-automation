@@ -304,7 +304,11 @@ def dispatch(job_id, actor=None):
             audit_action = "remediation.verification_failed"
     if job.verification_result == "failed":
         reason, message = verification_notice(job.action_key)
-        job.verification_detail = reason
+        specific = (job.verification_detail or "").strip()
+        if specific and specific not in reason:
+            job.verification_detail = f"{reason} {specific}"
+        else:
+            job.verification_detail = reason
         audit_action = "remediation.verification_failed"
     else:
         reason, message = None, None
