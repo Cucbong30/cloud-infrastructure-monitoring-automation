@@ -218,19 +218,23 @@ def decide(request_id, actor, decision, reason=""):
         user_id=getattr(actor, "id", None),
     )
     _timeline(approval, "approval_approved", "Approved. Remediation can start.", actor=actor)
+    from app.services.automation import AutomationRejected, RemediationUnavailable
     from app.services.remediation import trigger_manual_remediation
 
     if approval.job_id:
         return approval
     parameters = json.loads(approval.parameters_json or "{}")
-    job = trigger_manual_remediation(
-        approval.server,
-        approval.action_key,
-        parameters,
-        actor,
-        alert_id=approval.alert_id,
-        approval_request=approval,
-    )
+    try:
+        job = trigger_manual_remediation(
+            approval.server,
+            approval.action_key,
+            parameters,
+            actor,
+            alert_id=approval.alert_id,
+            approval_request=approval,
+        )
+    except (RemediationUnavailable, AutomationRejected) as exc:
+        return _approval_not_executed(approval, actor, exc)
     approval.job_id = job.id
     approval.incident_id = job.incident_id
     approval.execution_started_at = job.started_at or job.created_at
@@ -243,6 +247,57 @@ def decide(request_id, actor, decision, reason=""):
         approval.id,
         _facts(approval, f"Final status {approval.final_status}."),
         user_id=getattr(actor, "id", None),
+    )
+    return approval
+
+
+def _approval_not_executed(approval, actor, exc):
+    """Approve was recorded, but the playbook did not start. Keep one linked result and the reason."""
+    reason = (getattr(exc, "reason", None) or str(exc) or "The playbook was not started.")[:200]
+    from app.services.checks import management_refusal
+
+    refusal = None if approval.server is None else management_refusal(approval.server, approval.action_key)
+    job = None
+    if refusal is not None and approval.job_id is None and approval.server is not None:
+        from app.services.automation import dispatch, enqueue_job
+
+        parameters = json.loads(approval.parameters_json or "{}")
+        job = enqueue_job(
+            server_id=approval.server_id,
+            action_key=approval.action_key,
+            parameters=parameters,
+            trigger_source="manual",
+            requested_by=getattr(actor, "id", None),
+            alert_id=approval.alert_id,
+            incident_id=approval.incident_id,
+            attempt=1,
+        )
+        job = dispatch(job.id, actor=actor)
+    if job is not None:
+        approval.job_id = job.id
+        approval.incident_id = job.incident_id or approval.incident_id
+        approval.execution_started_at = job.started_at or job.created_at
+        approval.execution_result, approval.verification_result = _results(job)
+        approval.final_status = job.final_status or "MANAGEMENT_BLOCKED"
+        reason = (job.block_reason or job.verification_detail or reason)[:200]
+    else:
+        approval.execution_result = "NOT_RUN"
+        approval.verification_result = "NOT_RUN"
+        approval.final_status = "NOT_RUN"
+    approval.decision_reason = reason
+    db.session.commit()
+    record(
+        "approval.completed",
+        "approval_request",
+        approval.id,
+        _facts(approval, f"The playbook was not started. {reason}"),
+        user_id=getattr(actor, "id", None),
+    )
+    _timeline(
+        approval,
+        "approval_approved",
+        f"Approved, but the playbook was not started. {reason}",
+        actor=actor,
     )
     return approval
 

@@ -53,6 +53,7 @@ def test_admin_and_operator_see_the_manual_form(seeded, client):
         assert page.status_code == 200
         assert b"Manual remediation" in page.data
         assert b"Trigger remediation" in page.data
+        assert b"Request Approval" in page.data
         assert b'value="MANUAL"' in page.data
         post_csrf(client, "/logout", {}, page="/dashboard")
 

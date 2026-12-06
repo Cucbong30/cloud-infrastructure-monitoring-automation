@@ -20,9 +20,11 @@ from app.services.automation import (
     REJECTED_PARAMETER_KEYS,
     AutomationRejected,
     RemediationUnavailable,
+    dispatch,
+    enqueue_job,
     retry_job,
 )
-from app.services.checks import management_block, management_status
+from app.services.checks import management_block, management_refusal, management_status
 from app.services.remediation import (
     LAB_ACTIONS,
     TARGET_ACTIONS,
@@ -129,8 +131,10 @@ def create_job():
             current_user,
         )
     except ApprovalPending as pending:
+        incident_id = pending.request.incident_id
+        incident_note = f" Incident INC-{incident_id:03d} is linked." if incident_id else ""
         flash(
-            f"Approval request {pending.request.id} is PENDING_APPROVAL. The playbook was not started.",
+            f"Approval request {pending.request.id} is PENDING_APPROVAL.{incident_note} The playbook was not started.",
             "warning",
         )
         return redirect(url_for("automation.approval_detail", request_id=pending.request.id))
@@ -138,6 +142,21 @@ def create_job():
         abort(403)
     except AutomationRejected:
         abort(400)
+    except RemediationUnavailable as exc:
+        refusal = management_refusal(server, action.key)
+        if refusal is None:
+            flash(getattr(exc, "reason", None) or str(exc), "warning")
+            return redirect(url_for("automation.index"))
+        job = enqueue_job(
+            server_id=server.id,
+            action_key=action.key,
+            parameters=parameters,
+            trigger_source="manual",
+            requested_by=current_user.id,
+        )
+        job = dispatch(job.id, actor=current_user)
+        flash(job.block_reason or "Management channel is down. The playbook was not started.", "warning")
+        return redirect(url_for("automation.detail", job_id=job.id))
     flash(
         job.block_reason or f"Job {job.id} finished with status {job_outcome_label(job)}.",
         "success" if job.status == "succeeded" else "warning",
