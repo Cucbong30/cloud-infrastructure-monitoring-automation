@@ -168,3 +168,36 @@ def test_ssh_down_does_not_mark_the_host_unreachable(app, monkeypatch):
     assert by_name["WIN01"]["management"]["text"] == "WinRM UP"
     assert by_name["WIN01"]["management"]["port"] == 5985
     assert by_name["MON01"]["management"] is None
+
+
+def test_winrm_service_probe_uses_mon01_when_ansible_is_the_executor(app, monkeypatch):
+    calls = []
+
+    def from_mon01(host, port, timeout=2):
+        calls.append((host, int(port)))
+        return True, 8
+
+    def from_laptop(host, port, timeout=2):
+        raise AssertionError(f"laptop probe {host}:{port}")
+
+    class FakeClient:
+        def health(self):
+            return IntegrationStatus(False, "down")
+
+        def instant_query(self, query, time=None):
+            return QueryResult(False, message="down")
+
+    monkeypatch.setattr("app.services.metrics.client_from_app", lambda: FakeClient())
+    monkeypatch.setattr("app.executors.ansible.controller_port_open", from_mon01)
+    app.config["AUTOMATION_EXECUTOR"] = "ansible"
+    with app.app_context():
+        _values, hosts, _status = collect_metrics(
+            probe_http=lambda url, timeout=2: (False, None),
+            probe_tcp=from_laptop,
+        )
+    win = next(host for host in hosts if host["name"] == "WIN01")
+    assert ("192.168.10.13", 5985) in calls
+    assert win["services"][0]["name"] == "WinRM :5985"
+    assert win["services"][0]["status"] == "UP"
+    assert win["management"]["status"] == "UP"
+    assert win["management"]["text"] == "WinRM UP"
