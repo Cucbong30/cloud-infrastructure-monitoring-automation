@@ -201,7 +201,10 @@ def _collect_host(name, spec, client, prometheus_available, probe_http, probe_tc
         service_up = service_up and ok
     row["services"] = services
     row["status"] = _host_status(exporter_up, service_up)
-    row["management"] = probe_management(name, probe_tcp=probe_tcp, timeout=timeout)
+    if _ansible_executor():
+        row["management"] = probe_management(name, timeout=timeout)
+    else:
+        row["management"] = probe_management(name, probe_tcp=probe_tcp, timeout=timeout)
 
     if prometheus_available and exporter_up:
         queries = WINDOWS_QUERIES if spec["os_type"] == "windows" else LINUX_QUERIES
@@ -231,10 +234,36 @@ def _run_probes(jobs):
 def _probe_one(item, probe_http, probe_tcp, timeout):
     if item["kind"] == "http":
         result = probe_http(item["url"], timeout=timeout)
+    elif _ansible_executor() and _management_endpoint(item.get("host"), item.get("port")):
+        from app.services.checks import _management_probe
+
+        result = _management_probe()(item["host"], item["port"], timeout=timeout)
     else:
         result = probe_tcp(item["host"], item["port"], timeout=timeout)
     ok, latency = unpack_probe(result)
     return item, ok, latency
+
+
+def _ansible_executor():
+    from flask import current_app, has_app_context
+
+    if not has_app_context():
+        return False
+    return current_app.config.get("AUTOMATION_EXECUTOR") == "ansible"
+
+
+def _management_endpoint(host, port):
+    from app.services.checks import management_channels
+
+    try:
+        port = int(port)
+    except (TypeError, ValueError):
+        return False
+    host = str(host or "")
+    for spec in management_channels().values():
+        if spec.get("host") == host and int(spec.get("port") or 0) == port:
+            return True
+    return False
 
 
 def _host_status(exporter_up, service_up):

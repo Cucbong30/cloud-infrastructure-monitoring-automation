@@ -270,12 +270,51 @@ def cause_token(alert_name):
     return re.sub(r"[^a-z0-9]", "", (alert_name or "").lower())
 
 
+def dependency_service(incident_type):
+    """Service that must be active before this cause keeps its own action."""
+    spec = _REQUIRES_ACTIVE.get(incident_type)
+    if not spec:
+        return None
+    return spec.get("service")
+
+
+def observed_service_active(host, service):
+    """True or False when this sweep named the service. None when it did not look."""
+    needle = cause_token(service)
+    if not needle:
+        return None
+    seen = False
+    active = False
+    for item in (host or {}).get("services") or []:
+        if needle not in cause_token(item.get("name") or ""):
+            continue
+        seen = True
+        if (item.get("status") or "").upper() == "UP":
+            active = True
+    if not seen:
+        return None
+    return active
+
+
 def observed_docker_active(host):
     """True or False when the probe names Docker. None when this sweep did not look."""
-    for item in (host or {}).get("services") or []:
-        if "docker" in cause_token(item.get("name") or ""):
-            return (item.get("status") or "").upper() == "UP"
-    return None
+    return observed_service_active(host, "docker")
+
+
+def dependency_active(server_name, incident_type, host=None, lookup=None):
+    """Use the observed dependency. A missing observation is not evidence that it is down."""
+    service = dependency_service(incident_type)
+    if not service:
+        return True
+    observed = observed_service_active(host, service)
+    if observed is not None:
+        return observed
+    if lookup is None:
+        return True
+    found = lookup(server_name, service)
+    if found is None:
+        return True
+    return bool(found)
 
 
 def probe_incident_type(host):

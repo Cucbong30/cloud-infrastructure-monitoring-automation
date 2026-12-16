@@ -66,6 +66,14 @@ def create_app(test_config=None):
     register_blueprints(app)
     register_cli(app)
 
+    with app.app_context():
+        try:
+            from app.services.recovery import reconcile_interrupted_jobs
+
+            reconcile_interrupted_jobs()
+        except Exception:
+            db.session.rollback()
+
     from app.services.liveboard import start_live_board
 
     start_live_board(app)

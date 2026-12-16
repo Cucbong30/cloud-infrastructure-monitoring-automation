@@ -47,3 +47,11 @@ def _observe(name, key, label, status, kind="check"):
         },
         system=True,
     )
+    if name == "MON01" and "Alertmanager" in str(label):
+        record(
+            "alertmanager.unavailable" if status == "DOWN" else "alertmanager.recovered",
+            "alertmanager",
+            "MON01",
+            {"message": f"Alertmanager API is {state}", "status": status, "host": name},
+            system=True,
+        )

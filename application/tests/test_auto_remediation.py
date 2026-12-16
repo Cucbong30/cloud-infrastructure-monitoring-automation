@@ -1050,6 +1050,127 @@ def test_each_probed_outage_uses_its_own_action(seeded):
         )
 
 
+def test_app_down_keeps_the_container_action_when_docker_is_active(seeded):
+    from app.services.remediation import consider_live_hosts
+
+    _enable(seeded)
+    seeded.config["AUTO_REMEDIATION_COOLDOWN_SECONDS"] = 0
+    seeded.config["SERVICE_ACTIVE_CHECK"] = lambda _name, service: service == "docker"
+    with seeded.app_context():
+        alerts = consider_live_hosts(
+            [
+                {
+                    "name": "APP01",
+                    "exporter": "UP",
+                    "services": [{"name": "App :8080", "status": "DOWN"}],
+                }
+            ]
+        )
+        assert [alert.alert_name for alert in alerts] == ["container_down"]
+        job = maybe_remediate(alerts[0])
+        assert job.action_key == "restart_container"
+        assert (
+            db.session.scalar(
+                select(func.count()).select_from(AutomationJob).where(AutomationJob.action_key == "restart_docker_service")
+            )
+            == 0
+        )
+
+
+def test_app_down_selects_docker_only_when_the_service_is_inactive(seeded):
+    from app.services.remediation import consider_live_hosts
+
+    _enable(seeded)
+    seeded.config["AUTO_REMEDIATION_COOLDOWN_SECONDS"] = 0
+    seeded.config["SERVICE_ACTIVE_CHECK"] = lambda _name, _service: False
+    with seeded.app_context():
+        alerts = consider_live_hosts(
+            [
+                {
+                    "name": "APP01",
+                    "exporter": "UP",
+                    "services": [{"name": "App :8080", "status": "DOWN"}],
+                }
+            ]
+        )
+        assert [alert.alert_name for alert in alerts] == ["docker_service_down"]
+        assert maybe_remediate(alerts[0]) is None
+        approval = db.session.scalar(select(ApprovalRequest).where(ApprovalRequest.alert_id == alerts[0].id))
+        assert approval.action_key == "restart_docker_service"
+        assert approval.risk == "MEDIUM"
+        assert approval.job_id is None
+
+
+def test_a_named_docker_probe_outranks_the_lookup(seeded):
+    from app.services.remediation import consider_live_hosts
+
+    _enable(seeded)
+    seeded.config["SERVICE_ACTIVE_CHECK"] = lambda _name, _service: False
+    with seeded.app_context():
+        alerts = consider_live_hosts(
+            [
+                {
+                    "name": "APP01",
+                    "exporter": "UP",
+                    "services": [
+                        {"name": "Docker", "status": "UP"},
+                        {"name": "App :8080", "status": "DOWN"},
+                    ],
+                }
+            ]
+        )
+        assert [alert.alert_name for alert in alerts] == ["container_down"]
+
+
+def test_a_later_outage_opens_a_new_incident_after_retry_limit(seeded):
+    from app.models import utcnow
+
+    _enable(seeded)
+    seeded.config["AUTO_REMEDIATION_COOLDOWN_SECONDS"] = 0
+    with seeded.app_context():
+        server = db.session.scalar(select(Server).where(Server.name == "APP01"))
+        now = utcnow()
+        alert = Alert(
+            server_id=server.id,
+            fingerprint="fp-later-container",
+            alert_name="container_down",
+            severity="critical",
+            status="firing",
+            summary="container_down",
+            starts_at=now,
+            created_at=now,
+        )
+        held = Incident(
+            server_id=server.id,
+            action_key="restart_container",
+            status="acknowledged",
+            manual_required=True,
+            reason="retry_limit",
+            opened_at=datetime(2026, 11, 1, tzinfo=timezone.utc),
+        )
+        db.session.add_all((alert, held))
+        db.session.commit()
+        held_id = held.id
+        job = maybe_remediate(alert)
+        assert job is not None
+        assert job.action_key == "restart_container"
+        assert job.incident_id != held_id
+        assert db.session.get(Incident, held_id).status == "acknowledged"
+        opened = db.session.get(Incident, job.incident_id)
+        assert opened.retry_count == 0
+        assert opened.manual_required is False
+
+
+def test_unit_check_stays_inside_the_dependency_map():
+    from app.executors.ansible import _unit_word, controller_unit_active
+
+    assert controller_unit_active("WEB01", "docker") is None
+    assert controller_unit_active("APP01", "nginx") is None
+    assert controller_unit_active("APP01", "docker;reboot") is None
+    assert _unit_word("APP01 | CHANGED | rc=0 | (stdout) active") == "active"
+    assert _unit_word("APP01 | FAILED | rc=3 | (stdout) inactive") == "inactive"
+
+
 def test_host_drawer_does_not_mix_another_servers_retry_limit(seeded, client):
     from app.services.audit import record
 

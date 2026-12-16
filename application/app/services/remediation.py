@@ -12,8 +12,8 @@ from app.services.automation import AutomationRejected, RemediationUnavailable, 
 from app.executors.actions import SERVICE_LABELS, action_risk
 from app.services.runbooks import (
     classify_incident,
+    dependency_active,
     incident_signal,
-    observed_docker_active,
     probe_incident_type,
 )
 from app.services.checks import management_refusal, refuse_unreachable_management, verification_notice
@@ -47,7 +47,7 @@ def _incident_lock(server_id):
     with _INCIDENT_GUARD:
         lock = _INCIDENT_LOCKS.get(server_id)
         if lock is None:
-            lock = threading.Lock()
+            lock = threading.RLock()
             _INCIDENT_LOCKS[server_id] = lock
         return lock
 _AUTO_RUNNING = set()
@@ -163,6 +163,23 @@ def suggest_remediation(server, alert=None):
     }
 
 
+def _service_lookup(server_name, service):
+    """Actual dependency state. None means this sweep could not see it."""
+    checker = current_app.config.get("SERVICE_ACTIVE_CHECK")
+    if checker is not None:
+        return checker(server_name, service)
+    if service == "docker":
+        legacy = current_app.config.get("DOCKER_ACTIVE_CHECK")
+        if legacy is not None:
+            server = db.session.scalar(select(Server).where(Server.name == (server_name or "").upper()))
+            return bool(legacy(server))
+    if current_app.config.get("AUTOMATION_EXECUTOR") != "ansible":
+        return None
+    from app.executors.ansible import controller_unit_active
+
+    return controller_unit_active(server_name, service)
+
+
 def consider_live_hosts(hosts):
     """Name the cause from the probe, then let the runbook choose the action. No default LOW action."""
     if not current_app.config.get("AUTO_REMEDIATION_ENABLED"):
@@ -184,12 +201,11 @@ def consider_live_hosts(hosts):
         if incident_type is None:
             _settle_live_host(server)
             continue
-        observed = observed_docker_active(host)
-        if incident_type == "container_down" and observed is None:
-            docker_active = False
-        else:
-            docker_active = True if observed is None else observed
-        plan = classify_incident(name, incident_type, docker_active=docker_active)
+        plan = classify_incident(
+            name,
+            incident_type,
+            docker_active=dependency_active(name, incident_type, host, lookup=_service_lookup),
+        )
         if not plan.get("action_key"):
             continue
         _retire_other_live_alerts(server, plan["incident_type"])
@@ -717,41 +733,46 @@ def maybe_remediate(alert):
             f"Reason: risk. MANUAL_REQUIRED. {action_key} is {risk} risk, so auto-remediation did not run.",
         )
         return None
-    incident = _current_incident(server.id, action_key)
-    if incident is not None and _incident_is_terminal(incident):
-        _note_terminal(alert, action_key, incident)
-        return None
-    refusal = management_refusal(server, action_key)
-    if refusal:
+    with _incident_lock(server.id):
+        incident = _current_incident(server.id, action_key)
+        fresh_outage = False
+        if incident is not None and _incident_is_terminal(incident):
+            if not _later_outage(alert, incident):
+                _note_terminal(alert, action_key, incident)
+                return None
+            fresh_outage = True
+            incident = None
+        refusal = management_refusal(server, action_key)
+        if refusal:
+            if incident is None:
+                incident = _insert_incident(server, alert, action_key) if fresh_outage else _create_incident(server, alert, action_key)
+            _mark_blocked(incident, server, alert, action_key, refusal)
+            return None
+        if incident is not None:
+            _clear_channel_block(incident)
+        if incident is None and _in_cooldown(server.id, action_key):
+            _note_management(alert, server, action_key, None, "PASS", "management channel is up")
+            _note_cooldown(alert, server, action_key)
+            return None
+        active = _active_conflict(server.id, action_key, alert.id)
+        if active and incident is None:
+            _note_management(alert, server, action_key, None, "PASS", "management channel is up")
+            _note_duplicate(alert, action_key, active)
+            return None
         if incident is None:
-            incident = _create_incident(server, alert, action_key)
-        _mark_blocked(incident, server, alert, action_key, refusal)
-        return None
-    if incident is not None:
-        _clear_channel_block(incident)
-    if incident is None and _in_cooldown(server.id, action_key):
-        _note_management(alert, server, action_key, None, "PASS", "management channel is up")
-        _note_cooldown(alert, server, action_key)
-        return None
-    active = _active_conflict(server.id, action_key, alert.id)
-    if active and incident is None:
-        _note_management(alert, server, action_key, None, "PASS", "management channel is up")
-        _note_duplicate(alert, action_key, active)
-        return None
-    if incident is None:
-        incident = _create_incident(server, alert, action_key)
-    _note_management(alert, server, action_key, incident.id, "PASS", "management channel is up")
-    if active:
-        _note_duplicate(alert, action_key, active)
-        return None
-    if not _incident_has_execution(incident) and _in_cooldown(server.id, action_key):
-        _note_cooldown(alert, server, action_key)
-        return None
-    try:
-        return _continue_incident(server, alert, suggestion, incident)
-    except AutomationRejected:
-        current_app.logger.info("Auto-remediation skipped")
-        return None
+            incident = _insert_incident(server, alert, action_key) if fresh_outage else _create_incident(server, alert, action_key)
+        _note_management(alert, server, action_key, incident.id, "PASS", "management channel is up")
+        if active:
+            _note_duplicate(alert, action_key, active)
+            return None
+        if not _incident_has_execution(incident) and _in_cooldown(server.id, action_key):
+            _note_cooldown(alert, server, action_key)
+            return None
+        try:
+            return _continue_incident(server, alert, suggestion, incident)
+        except AutomationRejected:
+            current_app.logger.info("Auto-remediation skipped")
+            return None
 
 
 def alert_auto_notice(alert):
@@ -890,6 +911,21 @@ def _incident_is_terminal(incident):
     if incident.verification_failed or incident.reason == "verification_failed":
         return True
     return bool(incident.manual_required and incident.reason == "retry_limit")
+
+
+def _aware(value):
+    if value is not None and value.tzinfo is None:
+        return value.replace(tzinfo=timezone.utc)
+    return value
+
+
+def _later_outage(alert, incident):
+    """A resolved alert that fires again is a new outage, not a retry of the held incident."""
+    started = _aware(getattr(alert, "starts_at", None))
+    opened = _aware(getattr(incident, "opened_at", None))
+    if started is None or opened is None:
+        return False
+    return started > opened
 
 
 def _note_terminal(alert, action_key, incident):
