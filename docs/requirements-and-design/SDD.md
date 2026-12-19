@@ -7,11 +7,13 @@
 | Hạng mục | Thông tin |
 |---|---|
 | Tên tài liệu | Software Design Description |
-| Phiên bản | 1.0 |
-| Ngày cập nhật | 26/11/2026 |
+| Phiên bản | 1.2 |
+| Ngày cập nhật | 19/12/2026 |
+| Trạng thái | Đã cập nhật theo phiên bản triển khai |
 | Infrastructure / System / Cloud | Đỗ Đặng Thái Bảo |
 | Application / Integration | Nguyễn Thế Gia Bảo |
 | Tài liệu tham chiếu | Software Requirements Specification (SRS) |
+
 | Trạng thái | Bản thiết kế, chờ rà soát và xác nhận |
 
 ## 2. Tổng quan thiết kế
@@ -300,7 +302,8 @@ Database nghiệp vụ tập trung lưu:
 | Alert | ID, Server Reference, Fingerprint, Severity, Status, Started Time, Resolved Time |
 | Automation Job | ID, Server Reference, Incident Reference, Action, Mode, Actor, Execution Status, Verification Result, Final Status, Timestamp |
 | Approval Request | ID, Target Reference, Action, Risk Level, Requester, Approver, Decision, Created Time, Expiration Time, Job Reference |
-| Incident | ID, Server Reference, Alert Reference, Action, Status `open`/`resolved`, Retry Count, Manual Required, Verification Failed, Blocked, Reason, Opened Time, Closed Time. Severity, Assigned User và các trạng thái ACKNOWLEDGED, IN_PROGRESS, CLOSED là thiết kế Tuần 10, chưa có column riêng. |
+| Incident | ID, Server Reference, Alert Reference, Action, Severity, Remediation Type, Status, Retry Count, Manual Required, Verification Failed, Blocked, Reason, Opened Time, Acknowledged Time, Progress Time, Resolved Time, Closed Time. |
+| Incident Event | ID, Incident Reference, Previous Status, Next Status, Event Key, Message, Actor, Actor Role, Job Reference, Approval Reference, Created Time. |
 | Audit Log | ID, Actor, Role, Action, Target, Result, Timestamp |
 
 Tên thuộc tính trong bảng là tên mô tả nghiệp vụ. Tên column, kiểu dữ liệu và constraint vật lý cần được đối chiếu với SQLAlchemy Models và Database Migration.
@@ -313,7 +316,7 @@ Tên thuộc tính trong bảng là tên mô tả nghiệp vụ. Tên column, ki
 | Server | Automation Job | 1:N | Một máy chủ có thể có nhiều remediation job. |
 | Server | Incident | 1:N | Một máy chủ có thể phát sinh nhiều sự cố. |
 | Alert | Incident | Liên kết nghiệp vụ | Incident được tạo hoặc liên kết từ cảnh báo phù hợp. |
-| Incident | Automation Job | 1:N | Một sự cố có thể có nhiều lần remediation. |
+| Incident | Incident Event | 1:N | Một sự cố có thể chứa nhiều sự kiện và lịch sử thay đổi trạng thái. |
 | Approval Request | Automation Job | 1:0..1 | Request chưa được duyệt không có execution job; request được duyệt có thể tạo một job. |
 | User | Approval Request | 1:N | Người dùng có thể tạo nhiều yêu cầu theo quyền. |
 | User | Audit Log | Liên kết nghiệp vụ | Ghi nhận các thao tác do người dùng thực hiện. |
@@ -557,13 +560,15 @@ Module liên kết dữ liệu Monitoring, Alert, Automation Job và Audit Trail
 
 ### 12.2. Incident Lifecycle
 
-| Trạng thái | Ý nghĩa |
-|---|---|
-| OPEN | Sự cố được ghi nhận và chưa tiếp nhận xử lý. |
-| ACKNOWLEDGED | Sự cố đã được người vận hành tiếp nhận. |
-| IN_PROGRESS | Sự cố đang được xử lý. |
-| RESOLVED | Dịch vụ đã được xác nhận phục hồi. |
-| CLOSED | Sự cố đã được rà soát và kết thúc. |
+| Trạng thái hiện tại | Sự kiện | Trạng thái tiếp theo |
+|---|---|---|
+| OPEN | Người vận hành tiếp nhận | ACKNOWLEDGED |
+| OPEN | Remediation bắt đầu | IN_PROGRESS |
+| ACKNOWLEDGED | Remediation bắt đầu | IN_PROGRESS |
+| IN_PROGRESS | Retry đang thực hiện | IN_PROGRESS |
+| IN_PROGRESS | Xử lý kết thúc nhưng chưa phục hồi | OPEN hoặc ACKNOWLEDGED |
+| OPEN, ACKNOWLEDGED, IN_PROGRESS | Xác nhận dịch vụ đã phục hồi | RESOLVED |
+| RESOLVED | Người có quyền xác nhận đóng | CLOSED |
 
 ### 12.3. State Transition Design
 
@@ -606,7 +611,7 @@ Sơ đồ Incident Lifecycle được quản lý tại:
 
 `diagrams/incident-state-diagram.md`
 
-Phần Incident Management trong tài liệu này là thiết kế mục tiêu của Tuần 10, cần đối chiếu lại sau khi Application và Infrastructure hoàn thành kiểm thử tích hợp.
+Vòng đời Incident gồm năm trạng thái đã được triển khai trong Application, hỗ trợ tiếp nhận sự cố, theo dõi lịch sử xử lý, liên kết Automation Job, Approval Request và xác nhận đóng sự cố theo quyền người dùng.
 
 ## 13. Security & Identity Design
 
@@ -898,7 +903,7 @@ Các giới hạn hiện tại:
 - SSO và Email Notification phụ thuộc vào dịch vụ Microsoft.
 - Kết nối đến Azure sử dụng Public IP với NSG, chưa triển khai private hybrid connectivity chuyên dụng.
 - Chưa đánh giá khả năng vận hành liên tục theo SLA doanh nghiệp.
-- Các thiết kế Incident Management và một số cơ chế bảo mật cần được kiểm thử trước khi nghiệm thu.
+- Hệ thống đã được kiểm thử chức năng và tích hợp trong môi trường Lab, chưa được đánh giá toàn diện trong môi trường Production.
 
 ## 21. Danh sách sơ đồ thiết kế
 
@@ -951,3 +956,4 @@ Ma trận truy vết chi tiết nằm tại [requirements-traceability-matrix.md
 |---|---|---|
 | 1.0 | 26/11/2026 | Xây dựng tài liệu thiết kế tổng thể dựa trên SRS, kiến trúc hệ thống và kết quả triển khai đến Tuần 9. |
 | 1.1 | 27/11/2026 | Bổ sung DG-04, DG-06, DG-07 và RTM. Đối chiếu tên trạng thái approval, schema Incident và verification reboot với models và playbook hiện hành. |
+| 1.2 | 19/12/2026 | Đồng bộ thiết kế Incident Management, Incident Timeline và mô hình dữ liệu với phiên bản Application đã triển khai. |
