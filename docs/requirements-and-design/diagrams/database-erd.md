@@ -2,15 +2,14 @@
 
 **Đề tài:** Xây dựng hệ thống giám sát và tự động hóa vận hành hạ tầng trong môi trường Hybrid Cloud  
 **Phụ trách:** Nguyễn Thế Gia Bảo – Application / Integration  
-**Baseline:** SQLAlchemy models trong `app/models.py` và migrations đến revision `d4b8f1c06a22`  
+**Nguồn thiết kế:** SQLAlchemy Models và Alembic Database Migrations trong Application.
 **Database:** SQLite, file nghiệp vụ của Portal là `instance/portal.db` trên máy chạy Flask
 
 ## 1. Mục đích
 
 Sơ đồ mô tả các bảng đang được Portal lưu, khóa chính, khóa ngoại và quan hệ giữa Users, Servers, Alerts, Automation Jobs, Incidents, Approval Requests và Audit Logs.
 
-Phần **đã triển khai** là column và constraint có trong model hiện tại. Phần **dự kiến Tuần 10** được liệt kê riêng và không vẽ thành bảng vì chưa có migration.
-
+Sơ đồ được xây dựng dựa trên các bảng, thuộc tính, khóa chính, khóa ngoại và ràng buộc trong mô hình dữ liệu của Application.
 Portal không lưu time-series. CPU, RAM, Disk và Uptime được truy vấn từ Prometheus khi người dùng mở Dashboard.
 
 ## 2. ERD đã triển khai
