@@ -36,42 +36,6 @@ erDiagram
     USERS |o--o{ INCIDENTS : "closed_by"
     USERS |o--o{ INCIDENT_EVENTS : "actor_id"
     INCIDENTS ||--o{ INCIDENT_EVENTS : "incident_id"
-   INCIDENTS {
-        int id PK
-        int server_id FK
-        int alert_id FK
-        string action_key
-        string status
-        string severity
-        string remediation_type
-        int retry_count
-        bool manual_required
-        bool verification_failed
-        bool blocked
-        string reason
-        datetime opened_at
-        datetime acknowledged_at
-        int acknowledged_by FK
-        datetime progress_at
-        int progress_by FK
-        datetime resolved_at
-        datetime closed_at
-        int closed_by FK
-    }
-    INCIDENT_EVENTS {
-        int id PK
-        int incident_id FK
-        string from_status
-        string to_status
-        string event_key
-        string message
-        int actor_id FK
-        string actor_name
-        string actor_role
-        int job_id
-        int approval_id
-        datetime created_at
-    }
     SERVERS {
         int id PK
         string name UK
