@@ -2,7 +2,7 @@
 
 > Đề tài: Thiết kế và xây dựng nền tảng giám sát và tự động hóa hạ tầng Cloud phục vụ vận hành hệ thống.
 >
-> Phạm vi: Kiến trúc đến Tuần 9; thiết kế Incident Management sẽ được hoàn thiện tại Tuần 10.
+> Phạm vi: Kiến trúc hệ thống đã triển khai đến Tuần 12, bao gồm Monitoring, Automation, Approval và Incident Management.
 
 ## 1. Mục đích
 
@@ -116,7 +116,7 @@ Microsoft Entra ID cung cấp SSO; Portal kiểm soát quyền nghiệp vụ b�
 - Sử dụng Flask và SQLite phù hợp phạm vi lab, không triển khai thêm microservices hoặc database cluster.
 - Giới hạn automation theo allow-list, RBAC và approval policy; không cho phép chạy lệnh tùy ý từ Portal.
 - MON01 vẫn là điểm phụ thuộc tập trung của monitoring và automation; kiến trúc hiện tại không cam kết High Availability.
-- Incident lifecycle hoàn chỉnh thuộc phạm vi Tuần 10; không thể hiện các chức năng chưa hoàn thành như kết quả đã triển khai.
+- Incident Management hỗ trợ vòng đời năm trạng thái, Incident Timeline và liên kết với Alert, Automation Job và Approval Request.
 
 ## 6. Tài liệu liên quan
 
