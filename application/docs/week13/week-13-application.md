@@ -112,6 +112,8 @@ Các lần chạy đã có link nằm trên repo cá nhân, nhánh `main`:
 
 Cả ba lần Success, gồm build image, deploy và health check `/healthz` trên runner. Địa chỉ đó là `http://127.0.0.1:5000` của runner, không phải portal lab. Repo nhóm dùng thư mục `application/`, nên workflow đưa lên repo nhóm trỏ vào thư mục đó.
 
+Sau khi push nhánh `application`, repo nhóm chạy workflow: https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/actions/runs/50636409008. Commit `9ce09e4`. Job Required checks Success, gồm Bandit, pip-audit, secret scan và pytest. Job Build, deploy, and health check bị skipped vì nhánh không phải `main`. Ba lần deploy Success ở trên vẫn là các lần chạy trên repo cá nhân.
+
 ### UAT
 
 Kịch bản Viewer, Operator, Admin đã viết. Chưa có người tham gia. Bảng thời gian, tỷ lệ thành công và điểm hài lòng để trống. Em không điền số giả và không sửa giao diện khi chưa có phản hồi.
@@ -135,6 +137,7 @@ Kịch bản Viewer, Operator, Admin đã viết. Chưa có người tham gia. B
 | INC-122 resolved | Add the week 13 metrics report and the manual recovery screenshots. | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/blob/92cca909a17e1d3692ab50311964727df12979b6/application/docs/week13/screenshots/inc122-resolved.jpg | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/commit/92cca909a17e1d3692ab50311964727df12979b6 |
 | Auto đang hold | Add the week 13 metrics report and the manual recovery screenshots. | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/blob/92cca909a17e1d3692ab50311964727df12979b6/application/docs/week13/screenshots/web01-hold.jpg | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/commit/92cca909a17e1d3692ab50311964727df12979b6 |
 | CSV số liệu | Add the week 13 metrics report and the manual recovery screenshots. | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/blob/92cca909a17e1d3692ab50311964727df12979b6/application/docs/week13/metrics/remediation-summary.csv | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/commit/92cca909a17e1d3692ab50311964727df12979b6 |
+| Pipeline repo nhóm | Link the week 13 screenshots and report to their commit. | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/actions/runs/50636409008 | https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/commit/9ce09e40003a368526af39a9b376f714149ecbad |
 
 ## Luồng đã kiểm tra
 
