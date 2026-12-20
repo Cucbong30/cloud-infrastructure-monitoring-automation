@@ -38,6 +38,8 @@
 | APP-16 | Notification | Gửi thông báo theo sự kiện | PASS |
 | APP-17 | Automated Regression | Không có test thất bại | PASS |
 
+Rà soát Application ngày 20/12/2026: không thêm mã test case. APP-01 đến APP-16 giữ PASS theo minh chứng đã có. APP-01 không đăng nhập Entra lại trong lần này. APP-17 vẫn PASS vì suite hiện tại là 145 passed, 0 failed. Các mục Infrastructure và Integration không được kiểm thử lại.
+
 ## 3. Integration Testing
 
 | ID | Nội dung kiểm thử | Kết quả |

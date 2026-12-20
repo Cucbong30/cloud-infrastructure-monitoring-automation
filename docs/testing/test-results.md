@@ -15,13 +15,14 @@
 |---|---:|---:|---:|---:|
 | 04/12/2026 | 122 | 122 | 0 | 245.49s |
 | 16/12/2026 | 142 | 142 | 0 | 302.18s |
+| 20/12/2026 | 145 | 145 | 0 | 601.36s |
 
-Công cụ kiểm thử: Pytest.
+Công cụ kiểm thử: Pytest và pytest-cov.
 
 Mã nguồn kiểm thử: [application/tests](../../application/tests).
 
-Kết quả lần chạy ngày 16/12/2026 đạt tỷ lệ
-test case thành công 100%.
+Kết quả lần chạy ngày 20/12/2026 đạt tỷ lệ
+test case thành công 100%. Độ phủ câu lệnh của `app` là 79% (3945/5004). Chi tiết ở [coverage-report.md](coverage-report.md).
 
 ## 3. Service Recovery Results
 
@@ -75,6 +76,9 @@ Chưa đủ dữ liệu vận hành liên tục trong
 - [Incident Integration Results](../../infrastructure/docs/week10/testing/incident-integration-results.md)
 - [Application Regression Testing](../../application/docs/week11/week-11-application.md)
 - [Application Automated Testing](../../application/docs/week12/week-12-application.md)
+- [Code Coverage](coverage-report.md)
+- [Coverage XML](reports/coverage.xml)
+- [Pytest terminal](reports/pytest-cov.txt)
 - [Integration Stability](../../infrastructure/docs/week12/testing/integration-stability-results.md)
 - [Azure Connectivity](../../infrastructure/docs/week12/testing/azure-connectivity.md)
 - [Monitoring Reliability](../../infrastructure/docs/week12/testing/monitoring-reliability.md)
