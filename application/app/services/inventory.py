@@ -2,6 +2,8 @@ import os
 
 from sqlalchemy import select
 
+from app.validation import is_unspecified_address
+
 from app.models import Server
 
 LAB_TARGETS = {
@@ -43,7 +45,7 @@ LAB_TARGETS = {
     },
     "AZURE01": {
         "hostname": "AZURE01",
-        "ip_address": "0.0.0.0",
+        "ip_address": "",
         "os_type": "linux",
         "monitoring_target": "AZURE01:9100",
         "environment": "cloud",
@@ -90,11 +92,13 @@ def _setting(name, default=""):
 def azure_settings():
     """Cloud target address. Empty until AZURE01_IP is set, so the portal does not probe a guessed host."""
     ip = _setting("AZURE01_IP")
+    if is_unspecified_address(ip):
+        ip = ""
     exporter = _setting("AZURE01_EXPORTER") or (f"{ip}:9100" if ip else "AZURE01:9100")
     nginx = _setting("AZURE01_NGINX_URL") or (f"http://{ip}/" if ip else "")
     playbook = _setting("AZURE01_PLAYBOOK", "~/ansible/playbooks/restart-azure-nginx.yml")
     return {
-        "ip": ip or "0.0.0.0",
+        "ip": ip,
         "configured": bool(ip),
         "exporter": exporter,
         "nginx_url": nginx,
@@ -114,7 +118,7 @@ def refresh_cloud_target():
         "automation_group": "azure_linux",
     }
     for key in (settings["ip"], settings["exporter"], "azure01", "AZURE01"):
-        if key and key != "0.0.0.0":
+        if key and not is_unspecified_address(key):
             INSTANCE_ALIASES[key] = "AZURE01"
     INSTANCE_ALIASES["azure01"] = "AZURE01"
     INSTANCE_ALIASES["AZURE01"] = "AZURE01"

@@ -252,9 +252,9 @@ def azure_node_exporter_localhost_status(timeout=20):
 
 def _azure_probe_urls():
     ip = (current_app.config.get("AZURE01_IP") or "").strip()
-    from app.validation import valid_ip
+    from app.validation import is_unspecified_address, valid_ip
 
-    if not valid_ip(ip) or ip == "0.0.0.0":
+    if not valid_ip(ip) or is_unspecified_address(ip):
         return set()
     return {f"http://{ip}/", f"http://{ip}:9100/metrics"}
 
@@ -320,7 +320,9 @@ def _management_allowed(host, port):
 
         if has_app_context():
             azure = (current_app.config.get("AZURE01_IP") or "").strip()
-            if azure and (host, port) == (azure, 22):
+            from app.validation import is_unspecified_address
+
+            if azure and not is_unspecified_address(azure) and (host, port) == (azure, 22):
                 return True
     except RuntimeError:
         return False

@@ -96,6 +96,52 @@ def test_dashboard_metrics_show_na_for_bad_payload(app, monkeypatch):
     assert hosts[0]["exporter"] == "DOWN"
 
 
+def test_monitoring_backend_down_leaves_an_answering_host_healthy(app, monkeypatch):
+    class FakeClient:
+        def health(self):
+            return IntegrationStatus(False, "connection refused")
+
+        def instant_query(self, query, time=None):
+            raise AssertionError(query)
+
+    monkeypatch.setattr("app.services.metrics.client_from_app", lambda: FakeClient())
+    with app.app_context():
+        values, hosts, status = collect_metrics(
+            probe_http=lambda url, timeout=2: (True, 4),
+            probe_tcp=lambda host, port, timeout=2: (True, 4),
+        )
+    assert status.available is False
+    assert values["cpu"] == "N/A"
+    answering = {host["name"]: host for host in hosts if host["name"] != "AZURE01"}
+    assert set(answering) == {"WEB01", "APP01", "WIN01", "MON01"}
+    for host in answering.values():
+        assert host["exporter"] == "UNKNOWN"
+        assert host["status"] == "Healthy"
+        assert host["cpu"] == "N/A"
+        assert all(service["status"] == "UP" for service in host["services"])
+
+
+def test_monitoring_backend_down_still_marks_a_silent_host_unreachable(app, monkeypatch):
+    class FakeClient:
+        def health(self):
+            return IntegrationStatus(False, "connection refused")
+
+        def instant_query(self, query, time=None):
+            return QueryResult(False, message="connection refused")
+
+    monkeypatch.setattr("app.services.metrics.client_from_app", lambda: FakeClient())
+    with app.app_context():
+        _values, hosts, status = collect_metrics(
+            probe_http=lambda url, timeout=2: (False, None),
+            probe_tcp=lambda host, port, timeout=2: (False, None),
+        )
+    assert status.available is False
+    web = next(host for host in hosts if host["name"] == "WEB01")
+    assert web["exporter"] == "UNKNOWN"
+    assert web["status"] == "Unreachable"
+    assert web["services"][0]["status"] == "DOWN"
+
+
 def test_host_status_is_degraded_when_only_the_service_is_down(app, monkeypatch):
     class FakeClient:
         def health(self):
