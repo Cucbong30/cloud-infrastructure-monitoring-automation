@@ -186,6 +186,7 @@ a { color: var(--blue); }
 }
 .chip.up { background: #14532d; color: #bbf7d0; }
 .chip.down { background: #7f1d1d; color: #fecaca; }
+.chip.unknown { background: #334155; color: #e2e8f0; }
 
 .host-row.is-degraded { background: rgba(245, 158, 11, 0.12); }
 .host-row.is-down { background: rgba(248, 113, 113, 0.14); }
