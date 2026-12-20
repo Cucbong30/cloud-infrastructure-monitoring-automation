@@ -28,7 +28,7 @@ Kiểm tra mã nguồn và lịch sử Git nhằm phát hiện mật khẩu, API
 | Confirmed Secret | 0 |
 | Exit Code | 1 |
 
-![Gitleaks Scan Result](screenshots/gitleaks-scan-result.webp)
+![Gitleaks Scan Result](screenshots/gitleaks-scan-result.png)
 
 ## 4. Chi tiết phát hiện
 
@@ -43,16 +43,14 @@ Kiểm tra mã nguồn và lịch sử Git nhằm phát hiện mật khẩu, API
 
 Cả bốn cảnh báo thuộc quy tắc generic-api-key, xuất hiện tại dòng 6–7 trong các file cấu hình mẫu.
 
-Kiểm tra nội dung tại từng commit xác nhận biến PROMETHEUS_BEARER_TOKEN có độ dài giá trị bằng 0. Dòng tiếp theo là cấu hình PROMETHEUS_VERIFY_SSL.
+Kiểm tra trực tiếp nội dung tại từng commit xác nhận biến PROMETHEUS_BEARER_TOKEN có độ dài giá trị bằng 0. Dòng tiếp theo là cấu hình PROMETHEUS_VERIFY_SSL.
 
 Các cảnh báo được phân loại là False Positive sau khi đối chiếu mã nguồn.
 
-![Gitleaks Findings Validation](screenshots/gitleaks-findings-validation.webp)
+![Gitleaks Findings Validation](screenshots/gitleaks-findings-validation.png)
 
 ## 6. Kết luận
 
-Gitleaks đã thực hiện quét 262 commits và ghi nhận 4 cảnh báo.
-
-Sau khi xác minh, không có secret thực tế được xác nhận trong các phát hiện của lần quét.
+Gitleaks đã quét 262 commits và ghi nhận 4 cảnh báo. Sau khi xác minh, không có secret thực tế được xác nhận trong các phát hiện của lần quét.
 
 Không thay đổi mã nguồn hoặc lịch sử Git để loại bỏ cảnh báo.
