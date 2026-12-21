@@ -31,3 +31,4 @@
 Sinh viên trực tiếp thực hiện truy vấn Prometheus, chạy lệnh trên MON01 và phối hợp với thành viên phụ trách Application để kiểm thử WEB01. AI hỗ trợ xây dựng truy vấn, viết lệnh đo, tính toán và tổng hợp báo cáo.
 
 **Người lập:** Đỗ Đặng Thái Bảo
+ 
