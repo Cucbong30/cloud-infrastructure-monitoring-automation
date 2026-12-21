@@ -1,6 +1,6 @@
 # Evaluation Results
 
-Dữ liệu dưới đây lấy từ phiếu đã điền cho U01–U08. Cột Feedback của từng tác vụ đang để trống.
+Dữ liệu dưới đây lấy từ phiếu đã điền cho U01–U08. Feedback từng tác vụ chỉ ghi khi người dùng có nhận xét.
 
 Completion Time ghi `mm:ss`. Result chỉ nhận `Success`, `Failed` hoặc `Không giao`. Assistance là số lần người điều phối phải hỗ trợ. Feedback ghi nguyên ý người dùng.
 
@@ -11,7 +11,7 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | Participant | Task ID | Completion Time | Result | Assistance | Feedback |
 | --- | --- | --- | --- | --- | --- |
 | U01 | UT-01 | 01:07 | Success | 0 | |
-| U01 | UT-02 | 02:10 | Success | 1 | |
+| U01 | UT-02 | 02:10 | Success | 1 | Màu giao diện hơi khó nhìn |
 | U01 | UT-03 | | Không giao | | |
 | U01 | UT-04 | | Không giao | | |
 | U01 | UT-05 | | Không giao | | |
@@ -51,7 +51,7 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | U06 | UT-04 | | Không giao | | |
 | U06 | UT-05 | | Không giao | | |
 | U06 | UT-06 | 02:36 | Success | 0 | |
-| U06 | UT-07 | 02:49 | Success | 0 | |
+| U06 | UT-07 | 02:49 | Success | 1 | Các thao tác quay lại chưa trơn tru |
 | U07 | UT-01 | | Không giao | | |
 | U07 | UT-02 | | Không giao | | |
 | U07 | UT-03 | | Không giao | | |
@@ -86,12 +86,12 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | --- | --- | --- |
 | U01 | Quan sát Dashboard | Dễ nhận biết cho người mới lần đầu |
 | U02 | Quan sát tổng thể Dashboard | Cần đơn giản dễ hiểu hơn |
-| U03 | | |
-| U04 | | |
+| U03 | | Font chữ và màu khá khó nhìn 1 chút |
+| U04 | | Giao diện Operator và Admin khác nhau nhiều hơn |
 | U05 | | |
-| U06 | | |
+| U06 | | Các thao tác muốn quay lại chưa được tối ưu |
 | U07 | | |
-| U08 | | |
+| U08 | | Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru |
 
 ## 3. Chỉ số tổng hợp
 
@@ -101,7 +101,7 @@ Tính từ 22 tác vụ đã giao cho U01–U08. Tác vụ `Không giao` không 
 | --- | --- |
 | Task Success Rate | 100% (22/22) |
 | Average Completion Time | 01:28 (88.45 giây) |
-| Average Assistance | 0.14 (3/22) |
+| Average Assistance | 0.18 (4/22) |
 | Average Satisfaction | 4.58 (183/40) |
 
 Cách tính nằm trong [evaluation-plan.md](evaluation-plan.md).

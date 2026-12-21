@@ -21,8 +21,9 @@ Mỗi người chỉ làm các tác vụ đúng vai trò đã ghi. Tác vụ kh�
 - Số lần hỗ trợ
 - Điểm khảo sát 1–5 cho giao diện, xác định sự cố, remediation, hiển thị kết quả và mức độ hài lòng chung
 - Hai câu mở về khó khăn và đề xuất cải thiện
+- Feedback lúc làm tác vụ, nếu người dùng có nhận xét
 
-Cột Feedback của từng tác vụ không có nhận xét. U03–U08 không trả lời hai câu mở.
+U05 và U07 không trả lời hai câu mở.
 
 ## Chỉ số
 
@@ -32,10 +33,10 @@ Cột Feedback của từng tác vụ không có nhận xét. U03–U08 không t
 | Số tác vụ đã giao | 22 |
 | Task Success Rate | 100% (22/22) |
 | Average Completion Time | 01:28 |
-| Average Assistance | 0.14 (3/22) |
+| Average Assistance | 0.18 (4/22) |
 | Average Satisfaction | 4.58 / 5 |
 
-Ba lần hỗ trợ: U01 UT-02, U02 UT-02, U04 UT-05. Không có tác vụ Failed.
+Bốn lần hỗ trợ: U01 UT-02, U02 UT-02, U04 UT-05, U06 UT-07. Không có tác vụ Failed.
 
 Điểm trung bình từng câu khảo sát:
 
@@ -47,12 +48,23 @@ Ba lần hỗ trợ: U01 UT-02, U02 UT-02, U04 UT-05. Không có tác vụ Faile
 | Kết quả xử lý được hiển thị rõ ràng | 4.38 |
 | Mức độ hài lòng chung | 4.88 |
 
+## Phản hồi lúc làm tác vụ
+
+| Mã | Tác vụ | Feedback |
+| --- | --- | --- |
+| U01 | UT-02 | Màu giao diện hơi khó nhìn |
+| U06 | UT-07 | Các thao tác quay lại chưa trơn tru |
+
 ## Phản hồi mở
 
 | Mã | Khó khăn | Đề xuất |
 | --- | --- | --- |
 | U01 | Quan sát Dashboard | Dễ nhận biết cho người mới lần đầu |
 | U02 | Quan sát tổng thể Dashboard | Cần đơn giản dễ hiểu hơn |
+| U03 | | Font chữ và màu khá khó nhìn 1 chút |
+| U04 | | Giao diện Operator và Admin khác nhau nhiều hơn |
+| U06 | | Các thao tác muốn quay lại chưa được tối ưu |
+| U08 | | Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru |
 
 ## Cải tiến
 

@@ -2,8 +2,17 @@
 
 Không thực hiện cải tiến giao diện trong đợt thực nghiệm này.
 
-U01 và U02 góp ý Dashboard khó quan sát với người mới và cần đơn giản dễ hiểu hơn. Phản hồi đó được giữ trong [evaluation-results.md](evaluation-results.md). Application không được sửa theo góp ý này, nên không có ảnh trước hoặc sau và không có commit cải tiến.
+Các góp ý đã ghi nhận:
+
+- U01: Quan sát Dashboard. Dễ nhận biết cho người mới lần đầu. Màu giao diện hơi khó nhìn.
+- U02: Quan sát tổng thể Dashboard. Cần đơn giản dễ hiểu hơn.
+- U03: Font chữ và màu khá khó nhìn 1 chút.
+- U04: Giao diện Operator và Admin khác nhau nhiều hơn.
+- U06: Các thao tác muốn quay lại chưa được tối ưu. Các thao tác quay lại chưa trơn tru.
+- U08: Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru.
+
+Application không được sửa theo các góp ý này, nên không có ảnh trước hoặc sau và không có commit cải tiến.
 
 | ID | Phản hồi người dùng | Vấn đề | Cải tiến thực hiện | Kết quả sau cải tiến | Commit |
 | --- | --- | --- | --- | --- | --- |
-| — | U01: Quan sát Dashboard. Dễ nhận biết cho người mới lần đầu. U02: Quan sát tổng thể Dashboard. Cần đơn giản dễ hiểu hơn. | Người mới khó quan sát Dashboard | Không thực hiện | Không đổi giao diện | — |
+| — | U01, U02, U03: Dashboard, font và màu khó nhìn với người mới. U04: giao diện Operator và Admin chưa khác nhau rõ. U06: thao tác quay lại chưa tối ưu. U08: tải trang còn chậm, chưa trơn tru. | Giao diện và thao tác điều hướng | Không thực hiện | Không đổi giao diện | — |

@@ -11,4 +11,4 @@ Hồ sơ thực nghiệm người dùng cho Operations Portal.
 | [improvements.md](improvements.md) | Ghi nhận không thực hiện cải tiến giao diện |
 | [screenshots](screenshots/) | Không có ảnh trước hoặc sau vì không sửa giao diện |
 
-Có 8 người tham gia. Task Success Rate 100% trên 22 tác vụ đã giao. Average Satisfaction 4.58 / 5.
+Có 8 người tham gia. Task Success Rate 100% trên 22 tác vụ đã giao. Average Assistance 0.18. Average Satisfaction 4.58 / 5. Ý kiến bổ sung đã được ghi vào evaluation-results.md.
