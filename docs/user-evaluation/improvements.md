@@ -14,6 +14,12 @@ Các góp ý đã ghi nhận:
 
 Trang Alerts có công tắc cho admin. Khi tắt, monitoring và Incident vẫn chạy, action LOW chờ chạy thủ công. Các góp ý còn lại chưa được sửa.
 
+Ảnh trước và sau nằm trong [screenshots](screenshots/):
+
+- Trước: [alerts-before-switch.jpg](screenshots/alerts-before-switch.jpg)
+- Sau, đang bật: [alerts-after-switch-on.jpg](screenshots/alerts-after-switch-on.jpg)
+- Sau, đang tắt: [alerts-after-switch-off.jpg](screenshots/alerts-after-switch-off.jpg)
+
 | ID | Phản hồi người dùng | Vấn đề | Cải tiến thực hiện | Kết quả sau cải tiến | Commit |
 | --- | --- | --- | --- | --- | --- |
 | IMP-02 | U05: Giao diện nên có nút bật tắt chế độ Auto Remediation. | Muốn chuyển Auto và Manual trên Portal, không sửa code | Công tắc Turn off / Turn on trên trang Alerts, chỉ admin bấm được | Khi tắt, monitoring và Incident vẫn chạy. Khi bật, LOW lại tự chạy | 0e06bba |

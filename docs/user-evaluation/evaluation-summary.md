@@ -69,6 +69,6 @@ Bốn lần hỗ trợ: U01 UT-02, U02 UT-02, U04 UT-05, U06 UT-07. Không có t
 
 ## Cải tiến
 
-Trang Alerts có công tắc cho admin bật hoặc tắt Auto-remediation. Khi tắt, monitoring và Incident vẫn chạy, action LOW chờ chạy thủ công. Các góp ý khác chưa được sửa.
+Trang Alerts có công tắc cho admin bật hoặc tắt Auto-remediation. Khi tắt, monitoring và Incident vẫn chạy, action LOW chờ chạy thủ công. Ảnh trước và sau nằm trong [screenshots](screenshots/). Các góp ý khác chưa được sửa.
 
 Chi tiết từng dòng nằm trong [participants.md](participants.md) và [evaluation-results.md](evaluation-results.md).
