@@ -1,0 +1,14 @@
+# User Evaluation
+
+Hồ sơ thực nghiệm người dùng cho Operations Portal.
+
+| File | Nội dung |
+| --- | --- |
+| [evaluation-plan.md](evaluation-plan.md) | Mục tiêu, tác vụ, cách quan sát và cách tính chỉ số |
+| [participants.md](participants.md) | Danh sách ẩn danh U01–U08 |
+| [evaluation-results.md](evaluation-results.md) | Kết quả tác vụ, khảo sát và chỉ số |
+| [evaluation-summary.md](evaluation-summary.md) | Tóm tắt để viết báo cáo và luận văn |
+| [improvements.md](improvements.md) | Ghi nhận không thực hiện cải tiến giao diện |
+| [screenshots](screenshots/) | Không có ảnh trước hoặc sau vì không sửa giao diện |
+
+Có 8 người tham gia. Task Success Rate 100% trên 22 tác vụ đã giao. Average Satisfaction 4.58 / 5.
