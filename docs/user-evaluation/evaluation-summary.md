@@ -23,7 +23,7 @@ Mỗi người chỉ làm các tác vụ đúng vai trò đã ghi. Tác vụ kh�
 - Hai câu mở về khó khăn và đề xuất cải thiện
 - Feedback lúc làm tác vụ, nếu người dùng có nhận xét
 
-U05 và U07 không trả lời hai câu mở.
+U07 không trả lời hai câu mở.
 
 ## Chỉ số
 
