@@ -1,6 +1,6 @@
 # Improvements
 
-Không thực hiện cải tiến giao diện trong đợt thực nghiệm này.
+Sau thực nghiệm đã thêm công tắc Auto-remediation trên trang Alerts. Các góp ý giao diện khác chưa sửa.
 
 Các góp ý đã ghi nhận:
 
@@ -16,5 +16,5 @@ Trang Alerts có công tắc cho admin. Khi tắt, monitoring và Incident vẫn
 
 | ID | Phản hồi người dùng | Vấn đề | Cải tiến thực hiện | Kết quả sau cải tiến | Commit |
 | --- | --- | --- | --- | --- | --- |
-| IMP-02 | U05: Giao diện nên có nút bật tắt chế độ Auto Remediation. | Muốn chuyển Auto và Manual trên Portal, không sửa code | Công tắc Turn off / Turn on trên trang Alerts, chỉ admin bấm được | Khi tắt, monitoring và Incident vẫn chạy. Khi bật, LOW lại tự chạy | Chưa commit |
+| IMP-02 | U05: Giao diện nên có nút bật tắt chế độ Auto Remediation. | Muốn chuyển Auto và Manual trên Portal, không sửa code | Công tắc Turn off / Turn on trên trang Alerts, chỉ admin bấm được | Khi tắt, monitoring và Incident vẫn chạy. Khi bật, LOW lại tự chạy | 0e06bba |
 | — | U01, U02, U03: Dashboard, font và màu khó nhìn với người mới. U04: giao diện Operator và Admin chưa khác nhau rõ. U06: thao tác quay lại chưa tối ưu. U08: tải trang còn chậm, chưa trơn tru. | Giao diện và thao tác điều hướng | Không thực hiện | Không đổi giao diện | — |
