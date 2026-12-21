@@ -63,11 +63,12 @@ Bốn lần hỗ trợ: U01 UT-02, U02 UT-02, U04 UT-05, U06 UT-07. Không có t
 | U02 | Quan sát tổng thể Dashboard | Cần đơn giản dễ hiểu hơn |
 | U03 | | Font chữ và màu khá khó nhìn 1 chút |
 | U04 | | Giao diện Operator và Admin khác nhau nhiều hơn |
+| U05 | | Giao diện nên có nút bật tắt chế độ Auto Remediation |
 | U06 | | Các thao tác muốn quay lại chưa được tối ưu |
 | U08 | | Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru |
 
 ## Cải tiến
 
-Không sửa Application sau đợt thực nghiệm này. Không có ảnh trước hoặc sau và không có commit cải tiến.
+Trang Alerts có công tắc cho admin bật hoặc tắt Auto-remediation. Khi tắt, monitoring và Incident vẫn chạy, action LOW chờ chạy thủ công. Các góp ý khác chưa được sửa.
 
 Chi tiết từng dòng nằm trong [participants.md](participants.md) và [evaluation-results.md](evaluation-results.md).

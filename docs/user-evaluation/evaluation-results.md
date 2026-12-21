@@ -1,6 +1,6 @@
 # Evaluation Results
 
-Dữ liệu dưới đây lấy từ phiếu đã điền cho U01–U08. Feedback từng tác vụ chỉ ghi khi người dùng có nhận xét.
+Dữ liệu dưới đây lấy từ phiếu đã điền cho U01–U08. U09 và U10 để trống cho phiên bổ sung. Feedback từng tác vụ chỉ ghi khi người dùng có nhận xét.
 
 Completion Time ghi `mm:ss`. Result chỉ nhận `Success`, `Failed` hoặc `Không giao`. Assistance là số lần người điều phối phải hỗ trợ. Feedback ghi nguyên ý người dùng.
 
@@ -66,6 +66,20 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | U08 | UT-05 | | Không giao | | |
 | U08 | UT-06 | 02:37 | Success | 0 | |
 | U08 | UT-07 | 02:48 | Success | 0 | |
+| U09 | UT-01 | | | | |
+| U09 | UT-02 | | | | |
+| U09 | UT-03 | | | | |
+| U09 | UT-04 | | | | |
+| U09 | UT-05 | | | | |
+| U09 | UT-06 | | | | |
+| U09 | UT-07 | | | | |
+| U10 | UT-01 | | | | |
+| U10 | UT-02 | | | | |
+| U10 | UT-03 | | | | |
+| U10 | UT-04 | | | | |
+| U10 | UT-05 | | | | |
+| U10 | UT-06 | | | | |
+| U10 | UT-07 | | | | |
 
 ## 2. Khảo sát mức độ hài lòng
 
@@ -81,6 +95,8 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | U06 | 4 | 5 | 4 | 4 | 5 |
 | U07 | 5 | 5 | 5 | 5 | 5 |
 | U08 | 4 | 5 | 5 | 4 | 5 |
+| U09 | | | | | |
+| U10 | | | | | |
 
 | Participant | Bạn gặp khó khăn ở chức năng nào? | Bạn muốn hệ thống cải thiện điều gì? |
 | --- | --- | --- |
@@ -88,10 +104,12 @@ Tác vụ `Không giao` không tính vào chỉ số.
 | U02 | Quan sát tổng thể Dashboard | Cần đơn giản dễ hiểu hơn |
 | U03 | | Font chữ và màu khá khó nhìn 1 chút |
 | U04 | | Giao diện Operator và Admin khác nhau nhiều hơn |
-| U05 | | |
+| U05 | | Giao diện nên có nút bật tắt chế độ Auto Remediation |
 | U06 | | Các thao tác muốn quay lại chưa được tối ưu |
 | U07 | | |
 | U08 | | Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru |
+| U09 | | |
+| U10 | | |
 
 ## 3. Chỉ số tổng hợp
 
