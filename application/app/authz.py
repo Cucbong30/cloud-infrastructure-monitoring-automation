@@ -1,6 +1,6 @@
 from functools import wraps
 
-from flask import abort, redirect, request, url_for
+from flask import abort, current_app, redirect, request, url_for
 from flask_login import current_user
 
 
@@ -39,7 +39,7 @@ def roles_required(*roles):
                             user_id=current_user.id,
                         )
                     except Exception:
-                        pass
+                        current_app.logger.exception("Permission denial was not audited")
                 abort(403)
             return view(*args, **kwargs)
 

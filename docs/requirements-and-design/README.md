@@ -1,30 +1,37 @@
 # Requirements and Design
 
-Tài liệu đặc tả yêu cầu và thiết kế của đề tài **Xây dựng hệ thống giám sát và tự động hóa vận hành hạ tầng trong môi trường Hybrid Cloud**.
+Tài liệu đặc tả yêu cầu và thiết kế của đề tài **Thiết kế và xây dựng nền tảng giám sát và tự động hóa hạ tầng Cloud phục vụ vận hành hệ thống**.
 
-Phần Application do Nguyễn Thế Gia Bảo phụ trách. Các sơ đồ DG-04, DG-06 và DG-07 được đối chiếu với SQLAlchemy models, migrations và luồng xử lý của Operations Portal đến hết Tuần 9. Vòng đời Incident đầy đủ thuộc phạm vi đang thực hiện của Tuần 10.
+## Thành viên thực hiện
 
-## Cấu trúc
+| Thành viên | Vai trò |
+|---|---|
+| Đỗ Đặng Thái Bảo | Infrastructure / System / Cloud |
+| Nguyễn Thế Gia Bảo | Application / Integration |
+
+## Danh sách tài liệu
 
 | Tài liệu | Nội dung |
 |---|---|
-| [SRS.md](SRS.md) | Yêu cầu chức năng, phi chức năng, use case và business rules. |
-| [SDD.md](SDD.md) | Thiết kế kiến trúc, dữ liệu, automation, approval, incident, SSO, RBAC và triển khai. |
-| [requirements-traceability-matrix.md](requirements-traceability-matrix.md) | Liên kết yêu cầu, thiết kế, sơ đồ và mức độ đã triển khai. |
-| [diagrams/system-architecture.md](diagrams/system-architecture.md) | DG-01 System Architecture. |
-| [diagrams/network-topology.md](diagrams/network-topology.md) | DG-02 Network Topology. |
-| [diagrams/use-case-diagram.md](diagrams/use-case-diagram.md) | DG-03 Use Case và phân quyền. |
-| [diagrams/database-erd.md](diagrams/database-erd.md) | DG-04 Database ERD theo schema hiện tại. |
-| [diagrams/remediation-sequence.md](diagrams/remediation-sequence.md) | DG-05 Remediation Sequence. |
-| [diagrams/approval-workflow.md](diagrams/approval-workflow.md) | DG-06 Approval Activity Diagram. |
-| [diagrams/incident-state-diagram.md](diagrams/incident-state-diagram.md) | DG-07 Incident State Diagram. |
-| [diagrams/deployment-diagram.md](diagrams/deployment-diagram.md) | DG-08 Deployment Diagram. |
+| [SRS](SRS.md) | Đặc tả yêu cầu phần mềm. |
+| [SDD](SDD.md) | Tài liệu thiết kế hệ thống. |
+| [RTM](requirements-traceability-matrix.md) | Ma trận truy vết yêu cầu. |
+| [DG-01](diagrams/system-architecture.md) | System Architecture Diagram. |
+| [DG-02](diagrams/network-topology.md) | Network Topology Diagram. |
+| [DG-03](diagrams/use-case-diagram.md) | Use Case Diagram. |
+| [DG-04](diagrams/database-erd.md) | Database ERD. |
+| [DG-05](diagrams/remediation-sequence.md) | Remediation Sequence Diagram. |
+| [DG-06](diagrams/approval-workflow.md) | Approval Workflow. |
+| [DG-07](diagrams/incident-state-diagram.md) | Incident State Diagram. |
+| [DG-08](diagrams/deployment-diagram.md) | Deployment Diagram. |
 
-## Cách đọc
+## Phạm vi tài liệu
 
-1. Đọc SRS để biết hệ thống phải làm gì.
-2. Đọc SDD để biết từng module được thiết kế thế nào.
-3. Đọc sơ đồ tương ứng khi cần luồng, dữ liệu hoặc vị trí triển khai.
-4. Dùng RTM để biết yêu cầu nào đã có trong Portal và yêu cầu nào còn là mục tiêu Tuần 10.
+- Phân tích nghiệp vụ và đặc tả yêu cầu.
+- Thiết kế kiến trúc và cơ sở dữ liệu.
+- Thiết kế hạ tầng Hybrid Cloud.
+- Thiết kế Monitoring, Automation và Incident Management.
+- Kiểm soát truy cập, phân quyền và phê duyệt.
+- Truy vết yêu cầu và đối chiếu với chức năng triển khai.
 
-Các sơ đồ dùng Mermaid để xem trực tiếp trên GitHub.
+Các sơ đồ được xây dựng bằng Mermaid và có thể xem trực tiếp trên GitHub.

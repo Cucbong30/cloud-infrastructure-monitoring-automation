@@ -13,14 +13,16 @@ from app.models import Alert, Server
 from app.services.checklog import observe_hosts
 from app.services.checks import management_status
 from app.services.inventory import LAB_TARGETS
-from app.services.metrics import collect_metrics
+from app.services.metrics import collect_metrics, empty_hosts
+from app.services.prometheus import IntegrationStatus
 from app.services.remediation import consider_live_hosts, schedule_auto_remediation
+from app.services.settings import auto_pipeline_enabled
 
 MAX_AGE_SECONDS = 8
 _LOCK = threading.Lock()
 _REFRESH = threading.Lock()
 _STARTED = False
-_STATE = {"metrics": None, "hosts": None, "status": None, "at": 0.0}
+_STATE = {"metrics": None, "hosts": None, "status": None, "at": 0.0, "current": False}
 
 
 def start_live_board(app):
@@ -38,7 +40,7 @@ def start_live_board(app):
 def load_live_board():
     """Return metrics, hosts, prometheus status, and whether this copy is from the cache."""
     app = current_app._get_current_object()
-    if app.config.get("TESTING"):
+    if app.config.get("TESTING") and not app.config.get("LIVE_BOARD_CACHE"):
         metrics, hosts, status = collect_metrics()
         return metrics, hosts, status, False
     start_live_board(app)
@@ -72,8 +74,9 @@ def refresh_once(app, wait=False):
                 observe_hosts(hosts)
                 _schedule_auto(hosts)
                 _store(metrics, hosts, status)
-            except Exception:
+            except Exception as exc:
                 app.logger.exception("Live board refresh failed")
+                _mark_stale(str(exc) or "Monitoring backend unavailable")
             finally:
                 db.session.remove()
     finally:
@@ -109,7 +112,7 @@ def _attach_management(app, hosts):
 
 
 def _schedule_auto(hosts):
-    if not current_app.config.get("AUTO_REMEDIATION_ENABLED"):
+    if not auto_pipeline_enabled():
         return
     live = consider_live_hosts(hosts)
     lab_names = set(LAB_TARGETS)
@@ -136,6 +139,29 @@ def _store(metrics, hosts, status):
         _STATE["hosts"] = copy.deepcopy(hosts)
         _STATE["status"] = status
         _STATE["at"] = time.monotonic()
+        _STATE["current"] = True
+
+
+def _mark_stale(message):
+    """A failed refresh must not leave the previous sample looking current."""
+    hosts = empty_hosts()
+    for host in hosts:
+        host["status"] = "Unknown"
+        host["cpu"] = "N/A"
+        host["memory"] = "N/A"
+        host["disk"] = "N/A"
+        host["uptime"] = "N/A"
+        host["exporter"] = "UNKNOWN"
+        host["note"] = "Monitoring sample is not current."
+        for service in host.get("services") or []:
+            service["status"] = "UNKNOWN"
+            service["latency_ms"] = None
+    with _LOCK:
+        _STATE["metrics"] = {"availability": "N/A", "cpu": "N/A", "memory": "N/A", "disk": "N/A"}
+        _STATE["hosts"] = hosts
+        _STATE["status"] = IntegrationStatus(False, message or "Monitoring backend unavailable")
+        _STATE["at"] = time.monotonic()
+        _STATE["current"] = False
 
 
 def _copy():
@@ -156,3 +182,4 @@ def _clear():
         _STATE["hosts"] = None
         _STATE["status"] = None
         _STATE["at"] = 0.0
+        _STATE["current"] = False

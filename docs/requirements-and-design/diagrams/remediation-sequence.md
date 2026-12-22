@@ -147,7 +147,7 @@ sequenceDiagram
     W-->>U: Display request / job status
 ```
 
-Chi tiết trạng thái approval được trình bày riêng trong [DG-06](approval-workflow.md). Incident lifecycle đầy đủ thuộc [DG-07](incident-state-diagram.md), dự kiến hoàn thiện trong Tuần 10.
+Chi tiết quy trình phê duyệt được trình bày trong [DG-06](approval-workflow.md). Vòng đời Incident và các quy tắc chuyển trạng thái được mô tả trong [DG-07](incident-state-diagram.md). Kết quả remediation, approval và verification được ghi nhận trong lịch sử xử lý Incident.
 
 ## 5. Action, risk và verification
 
@@ -192,7 +192,7 @@ Các action LOW trong allow-list có thể chạy tự động nếu đủ đi�
 | Viewer trigger hoặc Operator request HIGH | Denied, không gọi executor |
 | MEDIUM/HIGH được approve hợp lệ | Tiếp tục pre-check, execution và verification |
 
-Đây là tiêu chí thiết kế, không phải tuyên bố mọi test đều đã có đầy đủ minh chứng. Báo cáo Tuần 9 còn thiếu ảnh HTTP 403, drawer Job 71/72 và đối chiếu timeout phía Infrastructure.
+Các tiêu chí trên được sử dụng để kiểm thử chức năng, kiểm thử tích hợp và đối chiếu kết quả xử lý trên hệ thống thực tế.
 
 ## 8. Tài liệu tham chiếu
 
@@ -207,4 +207,4 @@ Các action LOW trong allow-list có thể chạy tự động nếu đủ đi�
 
 ## 9. Giới hạn thiết kế
 
-Không bổ sung orchestration platform, AI tự quyết định action hoặc cơ chế HA mới. Maintenance Mode không được coi là chức năng đã nghiệm thu. Sơ đồ mô tả thiết kế logic đến Tuần 9 dựa trên báo cáo triển khai; cần review chung với Application để xác nhận thứ tự xử lý nội bộ, đặc biệt ở nhánh retry và approval. Không thay đổi production playbook hay policy hiện hành.
+Hệ thống chỉ thực thi các action trong allow-list và theo chính sách được cấu hình. Không sử dụng AI để tự quyết định remediation. Hệ thống chưa triển khai High Availability và phụ thuộc vào khả năng kết nối đến target cũng như kết quả verification.

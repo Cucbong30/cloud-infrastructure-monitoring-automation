@@ -2,15 +2,14 @@
 
 **Đề tài:** Xây dựng hệ thống giám sát và tự động hóa vận hành hạ tầng trong môi trường Hybrid Cloud  
 **Phụ trách:** Nguyễn Thế Gia Bảo – Application / Integration  
-**Baseline:** SQLAlchemy models trong `app/models.py` và migrations đến revision `d4b8f1c06a22`  
+**Nguồn thiết kế:** SQLAlchemy Models và Alembic Database Migrations trong Application.
 **Database:** SQLite, file nghiệp vụ của Portal là `instance/portal.db` trên máy chạy Flask
 
 ## 1. Mục đích
 
 Sơ đồ mô tả các bảng đang được Portal lưu, khóa chính, khóa ngoại và quan hệ giữa Users, Servers, Alerts, Automation Jobs, Incidents, Approval Requests và Audit Logs.
 
-Phần **đã triển khai** là column và constraint có trong model hiện tại. Phần **dự kiến Tuần 10** được liệt kê riêng và không vẽ thành bảng vì chưa có migration.
-
+Sơ đồ được xây dựng dựa trên các bảng, thuộc tính, khóa chính, khóa ngoại và ràng buộc trong mô hình dữ liệu của Application.
 Portal không lưu time-series. CPU, RAM, Disk và Uptime được truy vấn từ Prometheus khi người dùng mở Dashboard.
 
 ## 2. ERD đã triển khai
@@ -32,18 +31,11 @@ erDiagram
     INCIDENTS ||--o{ AUTOMATION_JOBS : "incident_id"
     INCIDENTS ||--o{ APPROVAL_REQUESTS : "incident_id"
     AUTOMATION_JOBS ||--o| APPROVAL_REQUESTS : "job_id"
-
-    USERS {
-        int id PK
-        string username UK
-        string password_hash
-        string email
-        string entra_oid UK
-        string role
-        bool is_active
-        datetime last_login_at
-        datetime created_at
-    }
+    USERS |o--o{ INCIDENTS : "acknowledged_by"
+    USERS |o--o{ INCIDENTS : "progress_by"
+    USERS |o--o{ INCIDENTS : "closed_by"
+    USERS |o--o{ INCIDENT_EVENTS : "actor_id"
+    INCIDENTS ||--o{ INCIDENT_EVENTS : "incident_id"
     SERVERS {
         int id PK
         string name UK
@@ -84,13 +76,35 @@ erDiagram
         int alert_id FK
         string action_key
         string status
+        string severity
+        string remediation_type
         int retry_count
         bool manual_required
         bool verification_failed
         bool blocked
         string reason
         datetime opened_at
+        datetime acknowledged_at
+        int acknowledged_by FK
+        datetime progress_at
+        int progress_by FK
+        datetime resolved_at
         datetime closed_at
+        int closed_by FK
+    }
+    INCIDENT_EVENTS {
+        int id PK
+        int incident_id FK
+        string from_status
+        string to_status
+        string event_key
+        string message
+        int actor_id FK
+        string actor_name
+        string actor_role
+        int job_id
+        int approval_id
+        datetime created_at
     }
     AUTOMATION_JOBS {
         int id PK
@@ -173,7 +187,8 @@ Một Approval Request trỏ tới tối đa một Job. Request đang `PENDING_A
 | `servers` | `id` | `name` | `os_type` thuộc `linux`, `windows`; `status` thuộc `online`, `warning`, `down`, `maintenance`, `unknown` |
 | `alerts` | `id` | — | `severity` thuộc `critical`, `warning`, `info`; `status` thuộc `firing`, `acknowledged`, `resolved` |
 | `automation_jobs` | `id` | — | `trigger_source` thuộc `manual`, `remediation`, `system`, `auto`; `executor` thuộc `mock`, `ansible`, `powershell`, `shell`; `status` thuộc `queued`, `running`, `succeeded`, `failed`, `canceled` |
-| `incidents` | `id` | — | `status` thuộc `open`, `resolved` |
+| `incidents` | `id` | — | `status` thuộc `open`, `acknowledged`, `in_progress`, `resolved`, `closed` |
+| `incident_events` | `id` | — | Không có check constraint riêng. |
 | `approval_requests` | `id` | — | `status` thuộc `PENDING_APPROVAL`, `APPROVED`, `REJECTED`, `APPROVAL_EXPIRED`; `risk` thuộc `MEDIUM`, `HIGH` |
 | `audit_logs` | `id` | — | Không có check constraint. Bản ghi chỉ được thêm. |
 
@@ -191,6 +206,11 @@ LOW không có dòng trong `approval_requests` vì action LOW không tạo reque
 | `automation_jobs.incident_id` | `incidents.id` | `SET NULL` |
 | `incidents.server_id` | `servers.id` | Bắt buộc có server |
 | `incidents.alert_id` | `alerts.id` | Cho phép null |
+| `incidents.acknowledged_by` | `users.id` | `SET NULL` |
+| `incidents.progress_by` | `users.id` | `SET NULL` |
+| `incidents.closed_by` | `users.id` | `SET NULL` |
+| `incident_events.incident_id` | `incidents.id` | `CASCADE` |
+| `incident_events.actor_id` | `users.id` | `SET NULL` |
 | `approval_requests.server_id` | `servers.id` | `SET NULL` |
 | `approval_requests.alert_id` | `alerts.id` | `SET NULL` |
 | `approval_requests.job_id` | `automation_jobs.id` | `SET NULL` |
@@ -262,18 +282,24 @@ Actor `SYSTEM` của auto-remediation không có dòng `users`. Audit của các
 |---|---|---|---|
 | `id` | Integer | Không | Định danh sự cố. |
 | `server_id` | Integer | Không | Máy gặp sự cố. |
-| `alert_id` | Integer | Có | Cảnh báo mở sự cố. Có thể trống với manual job không gắn alert. |
-| `action_key` | String(80) | Không | Action đang xử lý sự cố này. |
-| `status` | String(20) | Không | Chỉ `open` hoặc `resolved`. |
-| `retry_count` | Integer | Không | Số lần auto-retry đã dùng. Tối đa một lần cho mỗi incident. |
-| `manual_required` | Boolean | Không | Cần người vận hành can thiệp. |
-| `verification_failed` | Boolean | Không | Lệnh đã chạy nhưng hậu kiểm thất bại. |
-| `blocked` | Boolean | Không | Kênh quản trị SSH hoặc WinRM không dùng được. |
-| `reason` | String(80) | Có | `success`, `execution_failed`, `verification_failed`, `management_channel_unavailable`, `retry_limit`. |
-| `opened_at` | DateTime | Không | Thời điểm mở. |
-| `closed_at` | DateTime | Có | Thời điểm resolve. Không có cột `resolved_at` riêng. |
-
-Index `ix_incidents_server_action` trên `(server_id, action_key, status)` để tìm incident đang mở của cùng máy và action.
+| `alert_id` | Integer | Có | Cảnh báo liên quan. |
+| `action_key` | String(80) | Không | Action xử lý sự cố. |
+| `status` | String(20) | Không | open, acknowledged, in_progress, resolved, closed. |
+| `severity` | String(20) | Có | Mức độ nghiêm trọng. |
+| `remediation_type` | String(20) | Có | Loại remediation. |
+| `retry_count` | Integer | Không | Số lần retry. |
+| `manual_required` | Boolean | Không | Yêu cầu xử lý thủ công. |
+| `verification_failed` | Boolean | Không | Kết quả hậu kiểm thất bại. |
+| `blocked` | Boolean | Không | Thao tác bị chặn. |
+| `reason` | String(80) | Có | Nguyên nhân hoặc kết quả xử lý. |
+| `opened_at` | DateTime | Không | Thời điểm mở sự cố. |
+| `acknowledged_at` | DateTime | Có | Thời điểm tiếp nhận. |
+| `acknowledged_by` | Integer | Có | Người tiếp nhận. |
+| `progress_at` | DateTime | Có | Thời điểm bắt đầu xử lý. |
+| `progress_by` | Integer | Có | Người bắt đầu xử lý. |
+| `resolved_at` | DateTime | Có | Thời điểm xác nhận phục hồi. |
+| `closed_at` | DateTime | Có | Thời điểm kết thúc xử lý hoặc đóng sự cố. |
+| `closed_by` | Integer | Có | Người xác nhận đóng sự cố. |
 
 ### 5.5. automation_jobs
 
@@ -347,7 +373,24 @@ Index `ix_incidents_server_action` trên `(server_id, action_key, status)` để
 | `created_at` | DateTime | Không | UTC. Màn hình lọc theo ngày ICT (UTC+7). |
 
 Không có API hay nút sửa, xóa audit trên Portal.
+### 5.8. incident_events
 
+| Cột | Kiểu | Null | Ý nghĩa |
+|---|---|---|---|
+| `id` | Integer | Không | Định danh sự kiện. |
+| `incident_id` | Integer | Không | Incident liên quan. |
+| `from_status` | String(20) | Có | Trạng thái trước thay đổi. |
+| `to_status` | String(20) | Không | Trạng thái sau thay đổi. |
+| `event_key` | String(40) | Không | Loại sự kiện. |
+| `message` | String(255) | Không | Nội dung sự kiện. |
+| `actor_id` | Integer | Có | Người thực hiện. |
+| `actor_name` | String(255) | Không | Tên người thực hiện hoặc SYSTEM. |
+| `actor_role` | String(20) | Không | Vai trò thực hiện. |
+| `job_id` | Integer | Có | Automation Job liên quan. |
+| `approval_id` | Integer | Có | Approval Request liên quan. |
+| `created_at` | DateTime | Không | Thời điểm ghi nhận sự kiện. |
+
+Bảng incident_events lưu lịch sử xử lý và thay đổi trạng thái của Incident, phục vụ Incident Timeline và truy vết sự cố.
 ## 6. Quan hệ nghiệp vụ
 
 | Quan hệ | Cardinality | Ý nghĩa |
@@ -360,23 +403,19 @@ Không có API hay nút sửa, xóa audit trên Portal.
 | Alert opens Incident | 1:N | Cùng fingerprint có thể gắn nhiều incident qua các cửa sổ sự cố. |
 | Alert triggers Job | 1:N | Retry tạo job mới, không ghi đè job cũ. |
 | Incident contains Jobs | 1:N | Lần chạy đầu, retry và manual remediation của cùng sự cố. |
+| Incident contains Events | 1:N | Một Incident có nhiều sự kiện ghi nhận quá trình xử lý và thay đổi trạng thái. |
+| User performs Incident Events | 1:N | Một người dùng có thể thực hiện nhiều thao tác trên Incident; tác vụ tự động được ghi nhận với actor SYSTEM. |
 | Approval executes Job | 1:0..1 | Chỉ request đã duyệt mới có job. |
 | Incident relates Approval | 1:N | Request medium/high có thể gắn incident sau khi chạy. |
 
-## 7. Phân biệt hiện tại và Tuần 10
+## 7. Đặc điểm và giới hạn thiết kế dữ liệu
 
-| Hạng mục | Hiện tại | Dự kiến hoàn thiện ở Tuần 10 |
-|---|---|---|
-| Trạng thái Incident | `open`, `resolved` | Thêm `acknowledged`, `in_progress`, `closed` nếu cần vòng đời vận hành đầy đủ. |
-| Cờ xử lý | `retry_count`, `manual_required`, `verification_failed`, `blocked`, `reason` | Giữ các cờ này; không thay chúng bằng một trạng thái duy nhất. |
-| Người được giao | Không có cột assignee | Có thể thêm người tiếp nhận incident. |
-| Severity của Incident | Lấy từ Alert, không copy vào Incident | Có thể lưu snapshot severity lúc mở incident. |
-| Màn hình Incident | Incident ID xuất hiện trong Job Detail và audit | Danh sách, bộ lọc và thao tác đóng incident trên Portal. |
-| Notification | Không có bảng. Kết quả gửi mail nằm ở log vận hành và audit sự kiện. | Không bắt buộc thêm bảng nếu audit và notify log vẫn truy vết được. |
-| Retry | `retry_of_job_id` không có FK | Có thể thêm FK sau khi rà soát dữ liệu cũ. |
-
-Không tạo các cột Tuần 10 trong ERD hiện hành để sơ đồ không đi trước migration.
-
+- Database SQLite lưu dữ liệu nghiệp vụ của Operations Portal.
+- Incident hỗ trợ năm trạng thái và lịch sử xử lý thông qua bảng incident_events.
+- Các cờ retry, manual required, verification failed và blocked được lưu độc lập với trạng thái Incident.
+- Không lưu metrics time-series trong SQLite; dữ liệu giám sát được truy vấn từ Prometheus.
+- retry_of_job_id, job_id và approval_id trong các bảng liên quan được sử dụng để truy vết theo mô hình dữ liệu.
+- Hệ thống chưa có cơ chế High Availability cho database.
 ## 8. Tài liệu liên quan
 
 - [SDD – Database Design](../SDD.md)

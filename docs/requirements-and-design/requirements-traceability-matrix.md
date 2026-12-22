@@ -9,7 +9,7 @@ Mức độ:
 
 - **Đã triển khai:** có trong Portal hiện tại và được mô tả đúng với code.
 - **Một phần:** có dữ liệu hoặc luồng nền, chưa đủ màn hình hoặc trạng thái yêu cầu.
-- **Tuần 10:** nằm trong phân công đang thực hiện, chưa nghiệm thu.
+- **Chưa triển khai:** yêu cầu chưa được hoàn thành trong phiên bản hiện tại.
 
 ## 1. Functional Requirements
 
@@ -62,13 +62,13 @@ Mức độ:
 | FR-APR-07 | Rejected không gọi Ansible | SDD 11.3 | DG-06 | Đã triển khai |
 | FR-APR-08 | Lưu requester, approver, decision, thời gian, action | SDD 15 | DG-04, DG-06 | Đã triển khai |
 | FR-INC-01 | Tạo incident từ alert và target | SDD 12.4 | DG-04, DG-07 | Đã triển khai |
-| FR-INC-02 | Vòng đời đầy đủ | SDD 12.2 | DG-07 | Một phần. DB chỉ có `open` và `resolved`. |
+| FR-INC-02 | Vòng đời đầy đủ | SDD 12.2 | DG-07 | Đã triển khai 5 trạng thái |
 | FR-INC-03 | Một incident nhiều job | SDD 12.4 | DG-04, DG-07 | Đã triển khai |
 | FR-INC-04 | Resolve khi verification đạt | SDD 12.3 | DG-07 | Đã triển khai |
 | FR-INC-05 | Không resolve khi chưa phục hồi | SDD 12.3 | DG-07 | Đã triển khai |
-| FR-INC-06 | Cập nhật incident thủ công | SDD 12 | DG-07 | Tuần 10. Hiện chỉ đổi qua kết quả remediation. |
+| FR-INC-06 | Cập nhật incident thủ công | SDD 12 | DG-07 | Đã triển khai |
 | FR-INC-07 | Sự cố tái diễn tạo incident mới | SDD 12.5 | DG-07 | Đã triển khai |
-| FR-INC-08 | Màn hình lịch sử incident | SDD 12.6 | DG-07 | Một phần. Có ID trên Job Detail và audit, chưa có màn hình incident. |
+| FR-INC-08 | Màn hình lịch sử incident | SDD 12.6 | DG-07 | Đã triển khai Incident Timeline |
 | FR-NOT-01 | Gửi mail qua Microsoft Graph | SDD 14.1 | DG-08 | Đã triển khai |
 | FR-NOT-02 | Nhóm Critical, Warning, Info | SDD 14.2 | DG-06 | Đã triển khai cho kết quả chạy. Mail duyệt đi tới Admin hoặc requester. |
 | FR-NOT-03 | Email có target, service, thời gian, action, trạng thái | SDD 14.3 | DG-06 | Đã triển khai. Mail duyệt thêm Request ID và risk. |
@@ -76,7 +76,7 @@ Mức độ:
 | FR-AUD-01 | Actor, role, action, target, thời gian, kết quả | SDD 15 | DG-04 | Đã triển khai |
 | FR-AUD-02 | Auto ghi SYSTEM | SDD 15.2 | DG-03, DG-05 | Đã triển khai |
 | FR-AUD-03 | Audit approval | SDD 15.2 | DG-06 | Đã triển khai |
-| FR-AUD-04 | Audit đổi incident | SDD 15.2 | DG-07 | Đã triển khai cho created và resolved |
+| FR-AUD-04 | Audit đổi incident | SDD 15.2 | DG-07 | Đã triển khai, ghi nhận lịch sử chuyển trạng thái |
 | FR-AUD-05 | Không sửa hoặc xóa audit trên UI | SDD 15.3 | DG-04 | Đã triển khai |
 
 ## 2. Business Rules
@@ -115,7 +115,7 @@ Mức độ:
 | UC-07 | Xem job | DG-03 UC-04 | Đã triển khai |
 | UC-08 | Request MEDIUM hoặc HIGH | DG-03 UC-06, UC-07 | Đã triển khai |
 | UC-09 | Approve hoặc reject | DG-03 UC-08, DG-06 | Đã triển khai |
-| UC-10 | Quản lý incident | DG-07 | Tuần 10 đối với acknowledge và close |
+| UC-10 | Quản lý incident | DG-07 | Đã triển khai acknowledge và close |
 | UC-11 | SYSTEM cập nhật incident | DG-07 | Đã triển khai cho resolve và cờ lỗi |
 | UC-12 | Email | DG-03 UC-14, DG-06 | Đã triển khai |
 | UC-13 | Audit | DG-03 UC-09 | Đã triển khai |
@@ -132,7 +132,7 @@ DG-03 đánh số use case theo actor và quyền. SRS đánh số theo nghiệp
 | NFR-SEC-01 đến NFR-SEC-07 | SDD 13, 10, 11 | Đối chiếu test RBAC, approval và verification. |
 | NFR-MNT-01, NFR-MNT-02 | Runbook và bộ tài liệu này | Runbook nằm ở tài liệu vận hành, không thay SRS. |
 | NFR-TRC-01 | SDD 15, DG-04, DG-06 | Audit approval và remediation đã có trường truy vết. |
-| NFR-TRC-02 | DG-04, DG-07 | Incident kiểm thử đã nối alert, server và job. Màn hình lịch sử đầy đủ thuộc Tuần 10. |
+| NFR-TRC-02 | DG-04, DG-07 | Đã triển khai Incident Timeline và liên kết Alert, Server, Job, Approval Request. |
 
 ## 5. Sơ đồ
 

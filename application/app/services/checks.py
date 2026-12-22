@@ -3,6 +3,7 @@ import time
 from flask import current_app, g
 
 from app.services.probes import http_recovery, tcp_probe
+from app.validation import is_unspecified_address
 
 MANAGEMENT_CHANNELS = {
     "WEB01": {"label": "SSH", "host": "192.168.10.11", "port": 22},
@@ -286,7 +287,7 @@ def _exporter_metrics_url(settings, host):
         exporter_host, _, port = raw.rpartition(":")
         if exporter_host and port.isdigit():
             return f"http://{exporter_host}:{port}/metrics"
-    if host and host != "0.0.0.0":
+    if host and not is_unspecified_address(host):
         return f"http://{host}:9100/metrics"
     return ""
 
@@ -299,7 +300,7 @@ def _verify_reboot(server):
     host = settings.get("ip") or ""
     url = settings.get("nginx_url") or ""
     exporter_url = _exporter_metrics_url(settings, host)
-    if not host or host == "0.0.0.0" or not url or not exporter_url:
+    if is_unspecified_address(host) or not url or not exporter_url:
         return False, "AZURE01 reboot has no address to check after startup."
     attempts = max(1, int(current_app.config.get("REBOOT_VERIFY_ATTEMPTS", 6)))
     pause = max(0, float(current_app.config.get("REBOOT_VERIFY_PAUSE_SECONDS", 5)))

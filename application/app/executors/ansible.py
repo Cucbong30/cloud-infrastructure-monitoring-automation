@@ -15,6 +15,10 @@ CONTROLLER_HOST = "192.168.10.10"
 CONTROLLER_INVENTORY = "/etc/ansible/hosts"
 _PORT_CACHE = {}
 _PORT_CACHE_SECONDS = 10
+_UNIT_CACHE = {}
+_UNIT_CACHE_SECONDS = 15
+_UNIT_RE = re.compile(r"^[a-z][a-z0-9_-]{0,40}$")
+_UNIT_DOWN = {"inactive", "failed"}
 _MANAGEMENT_PORTS = {
     ("192.168.10.11", 22),
     ("192.168.10.12", 22),
@@ -77,6 +81,87 @@ def controller_port_open(host, port, timeout=2):
         ok = False
     _PORT_CACHE[(host, port)] = (time.monotonic(), ok)
     return ok, None
+
+
+def _allowed_unit_checks():
+    """Inventory host and unit pairs named by the runbook dependency map."""
+    from app.services.runbooks import RUNBOOK_MAP, dependency_service
+
+    allowed = set()
+    for row in RUNBOOK_MAP:
+        service = dependency_service(row["incident_type"])
+        if service and _UNIT_RE.fullmatch(service) and TOKEN_RE.fullmatch(row["host"] or ""):
+            allowed.add((row["host"], service))
+    return allowed
+
+
+def _unit_word(text):
+    match = re.search(r"\(stdout\)\s+([A-Za-z0-9_-]+)", text or "")
+    if match:
+        return match.group(1).lower()
+    for line in reversed((text or "").splitlines()):
+        word = line.strip().lower()
+        if word == "active" or word in _UNIT_DOWN:
+            return word
+    return ""
+
+
+def controller_unit_active(inventory_host, unit, timeout=15):
+    """Read systemctl is-active from MON01. This does not start or restart the unit."""
+    host = (inventory_host or "").upper()
+    service = (unit or "").lower()
+    if (host, service) not in _allowed_unit_checks():
+        return None
+    now = time.monotonic()
+    cached = _UNIT_CACHE.get((host, service))
+    if cached is not None and now - cached[0] < _UNIT_CACHE_SECONDS:
+        return cached[1]
+    config = current_app.config
+    user = (config.get("ANSIBLE_CONTROLLER_USER") or "").strip()
+    controller = (config.get("ANSIBLE_CONTROLLER_HOST") or CONTROLLER_HOST).strip()
+    key_file = (config.get("ANSIBLE_CONTROLLER_KEY") or "").strip()
+    if controller != CONTROLLER_HOST or not TOKEN_RE.fullmatch(user or ""):
+        return None
+    remote = (
+        "ansible "
+        + host
+        + " -i "
+        + CONTROLLER_INVENTORY
+        + " -m ansible.builtin.command -a "
+        + shlex.quote("systemctl is-active " + service)
+        + " -o"
+    )
+    command = [
+        "ssh",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "StrictHostKeyChecking=accept-new",
+        "-o",
+        "ConnectTimeout=4",
+    ]
+    command.extend(_local_identity(key_file))
+    command.extend([f"{user}@{controller}", remote])
+    try:
+        completed = subprocess.run(
+            command,
+            env=os.environ.copy(),
+            capture_output=True,
+            text=True,
+            timeout=max(10, int(timeout or 15)),
+            check=False,
+        )
+    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+        return None
+    state = _unit_word((completed.stdout or "") + "\n" + (completed.stderr or ""))
+    if state == "active":
+        result = True
+    elif state in _UNIT_DOWN:
+        result = False
+    else:
+        return None
+    _UNIT_CACHE[(host, service)] = (time.monotonic(), result)
+    return result
 
 
 def controller_http_status(url, timeout=5):
@@ -167,9 +252,9 @@ def azure_node_exporter_localhost_status(timeout=20):
 
 def _azure_probe_urls():
     ip = (current_app.config.get("AZURE01_IP") or "").strip()
-    from app.validation import valid_ip
+    from app.validation import is_unspecified_address, valid_ip
 
-    if not valid_ip(ip) or ip == "0.0.0.0":
+    if not valid_ip(ip) or is_unspecified_address(ip):
         return set()
     return {f"http://{ip}/", f"http://{ip}:9100/metrics"}
 
@@ -235,7 +320,9 @@ def _management_allowed(host, port):
 
         if has_app_context():
             azure = (current_app.config.get("AZURE01_IP") or "").strip()
-            if azure and (host, port) == (azure, 22):
+            from app.validation import is_unspecified_address
+
+            if azure and not is_unspecified_address(azure) and (host, port) == (azure, 22):
                 return True
     except RuntimeError:
         return False

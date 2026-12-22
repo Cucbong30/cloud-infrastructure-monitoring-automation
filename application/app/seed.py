@@ -206,7 +206,7 @@ def _seed_servers():
         {
             "name": "AZURE01",
             "hostname": "AZURE01",
-            "ip_address": "0.0.0.0",
+            "ip_address": "",
             "environment": "cloud",
             "provider": "azure",
             "os_type": "linux",

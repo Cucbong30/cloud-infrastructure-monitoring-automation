@@ -214,7 +214,7 @@ Các stakeholder trên là nhóm đối tượng sử dụng mục tiêu của s
 | ID | Yêu cầu chức năng | Acceptance Criteria | Ưu tiên |
 |---|---|---|---|
 | FR-INC-01 | Tạo Incident từ cảnh báo phù hợp. | Incident được tạo và liên kết với Alert và Target tương ứng. | Must |
-| FR-INC-02 | Quản lý vòng đời Incident. | Hiện tại lưu `open` hoặc `resolved`, kèm cờ retry, manual required, verification failed và blocked. ACKNOWLEDGED, IN_PROGRESS và CLOSED là mục tiêu Tuần 10, được phân biệt trong DG-07. | Must |
+| FR-INC-02 | Quản lý vòng đời Incident. | Hệ thống hỗ trợ năm trạng thái OPEN, ACKNOWLEDGED, IN_PROGRESS, RESOLVED và CLOSED. Các thay đổi trạng thái được ghi nhận trong Incident Timeline để phục vụ quản lý và truy vết sự cố. | Must |
 | FR-INC-03 | Liên kết Incident với Automation Job. | Một Incident có thể truy vết nhiều job phát sinh trong quá trình xử lý. | Must |
 | FR-INC-04 | Tự động xác nhận phục hồi. | Incident đủ điều kiện được chuyển sang RESOLVED khi remediation và verification thành công. | Must |
 | FR-INC-05 | Xử lý remediation thất bại. | Incident không tự chuyển sang RESOLVED hoặc CLOSED khi dịch vụ chưa phục hồi. | Must |
@@ -547,3 +547,4 @@ Các yêu cầu chưa được triển khai hoặc chưa kiểm thử không đ�
 |---|---|---|
 | 1.0 | 26/11/2026 | Xây dựng bản đặc tả yêu cầu hệ thống và tiêu chí chấp nhận. |
 | 1.1 | 27/11/2026 | Nối SRS với SDD, RTM và các sơ đồ DG-04, DG-06, DG-07. Phân biệt vòng đời Incident đã lưu với thiết kế Tuần 10. |
+| 1.2 | 19/12/2026 | Đồng bộ yêu cầu quản lý vòng đời Incident với phiên bản hệ thống đã triển khai. |

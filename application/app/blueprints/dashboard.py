@@ -302,7 +302,7 @@ def _host_events(name, host):
                 }
             )
     except Exception:
-        pass
+        current_app.logger.exception("Prometheus alerts were not added to the host drawer")
     events.sort(key=lambda item: item.get("at") or "", reverse=True)
     for event in events:
         event["at_label"] = format_clock(event.get("at"))

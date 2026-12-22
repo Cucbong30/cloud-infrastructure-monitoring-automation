@@ -172,10 +172,10 @@ def _collect_host(name, spec, client, prometheus_available, probe_http, probe_tc
     check = HOST_CHECKS[name]
     if prometheus_available:
         up_value = _numeric(client.instant_query(f'up{{instance="{spec["monitoring_target"]}"}}'))
-        exporter_up = up_value is not None and up_value >= 1
+        exporter = "UP" if up_value is not None and up_value >= 1 else "DOWN"
     else:
-        exporter_up = False
-    row["exporter"] = "UP" if exporter_up else "DOWN"
+        exporter = "UNKNOWN"
+    row["exporter"] = exporter
 
     jobs = []
     if name == "AZURE01":
@@ -200,10 +200,13 @@ def _collect_host(name, spec, client, prometheus_available, probe_http, probe_tc
         )
         service_up = service_up and ok
     row["services"] = services
-    row["status"] = _host_status(exporter_up, service_up)
-    row["management"] = probe_management(name, probe_tcp=probe_tcp, timeout=timeout)
+    row["status"] = _host_status(exporter, service_up)
+    if _ansible_executor():
+        row["management"] = probe_management(name, timeout=timeout)
+    else:
+        row["management"] = probe_management(name, probe_tcp=probe_tcp, timeout=timeout)
 
-    if prometheus_available and exporter_up:
+    if prometheus_available and exporter == "UP":
         queries = WINDOWS_QUERIES if spec["os_type"] == "windows" else LINUX_QUERIES
         instance = spec["monitoring_target"]
         for metric, template in queries.items():
@@ -231,17 +234,46 @@ def _run_probes(jobs):
 def _probe_one(item, probe_http, probe_tcp, timeout):
     if item["kind"] == "http":
         result = probe_http(item["url"], timeout=timeout)
+    elif _ansible_executor() and _management_endpoint(item.get("host"), item.get("port")):
+        from app.services.checks import _management_probe
+
+        result = _management_probe()(item["host"], item["port"], timeout=timeout)
     else:
         result = probe_tcp(item["host"], item["port"], timeout=timeout)
     ok, latency = unpack_probe(result)
     return item, ok, latency
 
 
-def _host_status(exporter_up, service_up):
-    if exporter_up and service_up:
+def _ansible_executor():
+    from flask import current_app, has_app_context
+
+    if not has_app_context():
+        return False
+    return current_app.config.get("AUTOMATION_EXECUTOR") == "ansible"
+
+
+def _management_endpoint(host, port):
+    from app.services.checks import management_channels
+
+    try:
+        port = int(port)
+    except (TypeError, ValueError):
+        return False
+    host = str(host or "")
+    for spec in management_channels().values():
+        if spec.get("host") == host and int(spec.get("port") or 0) == port:
+            return True
+    return False
+
+
+def _host_status(exporter, service_up):
+    """Service probes decide whether the host answered. An unseen exporter is not a down host."""
+    if exporter == "UP" and service_up:
         return "Healthy"
-    if not exporter_up and not service_up:
+    if exporter == "DOWN" and not service_up:
         return "Unreachable"
+    if exporter == "UNKNOWN":
+        return "Healthy" if service_up else "Unreachable"
     return "Degraded"
 
 
