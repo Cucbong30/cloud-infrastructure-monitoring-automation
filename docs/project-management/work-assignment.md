@@ -57,10 +57,7 @@ Các nội dung chưa thực hiện được ghi nhận ở trạng thái kế h
 
 | Thành viên | Nội dung công việc | Số giờ |
 |---|---|---:|
-| Đỗ Đặng Thái Bảo | Đánh giá CPU, RAM, Disk và Monitoring Availability | — |
-| Đỗ Đặng Thái Bảo | Kiểm tra kết nối AZURE01 | — |
-| Đỗ Đặng Thái Bảo | Kiểm thử Auto Recovery và Manual Recovery | — |
-| Đỗ Đặng Thái Bảo | Tổng hợp số liệu, viết tài liệu và cập nhật GitHub | — |
+| Đỗ Đặng Thái Bảo | Đánh giá tài nguyên hệ thống, Monitoring Availability, kiểm tra kết nối AZURE01, kiểm thử Auto/Manual Recovery, tổng hợp kết quả và biên soạn tài liệu khóa luận. | 10 giờ (ước tính) |
 | Nguyễn Thế Gia Bảo | Kiểm thử Application, Coverage và Security | — |
 | Nguyễn Thế Gia Bảo | Đánh giá CI/CD và tổng hợp Metrics | — |
 | Nguyễn Thế Gia Bảo | Hoàn thiện tài liệu và báo cáo tuần | — |
@@ -69,15 +66,24 @@ Các nội dung chưa thực hiện được ghi nhận ở trạng thái kế h
 
 | Thành viên | Nội dung công việc | Số giờ |
 |---|---|---:|
-| Đỗ Đặng Thái Bảo | Kiểm tra Azure VM, NIC, NSG và IP Flow Verify | — |
-| Đỗ Đặng Thái Bảo | Phân tích kết nối TCP bằng tcpdump | — |
-| Đỗ Đặng Thái Bảo | Đánh giá Monitoring Availability | — |
-| Đỗ Đặng Thái Bảo | Rà soát tài liệu và nhật ký AI | — |
-| Đỗ Đặng Thái Bảo | Chuẩn bị kịch bản demo và slide Infrastructure | — |
+| Đỗ Đặng Thái Bảo | Hoàn thiện khóa luận, kiểm tra Azure VM, NIC, NSG, IP Flow Verify, phân tích TCP, đánh giá Monitoring Availability, rà soát tài liệu và chuẩn bị kịch bản demo. | 10 giờ (ước tính) |
 | Nguyễn Thế Gia Bảo | Rà soát dữ liệu UAT và phân tích M06 | — |
 | Nguyễn Thế Gia Bảo | Chuẩn bị kịch bản demo và slide Application | — |
 | Cả hai | Hoàn thiện báo cáo khóa luận và chuẩn bị phản biện | — |
 
+### Đối chiếu lịch sử cập nhật GitHub
+
+| Ngày | Thời gian commit | Nội dung cập nhật |
+|---|---|---|
+| 20/12/2026 | 16:06–16:10 | Tài liệu đánh giá hiệu năng và hình ảnh tuần 13 |
+| 28/12/2026 | 13:08 | Kết quả phân tích Azure và Monitoring Availability |
+| 28/12/2026 | 14:25 | Kịch bản demo Infrastructure |
+| 28/12/2026 | 22:15–22:16 | Hình ảnh kiểm tra và tài liệu mô tả |
+
 ### Ghi chú
 
-Thời gian commit trên GitHub phản ánh thời điểm cập nhật tài liệu. Các công việc triển khai, kiểm thử và tổng hợp kết quả được thực hiện trước khi commit và có thể được cập nhật cùng một đợt.
+Số giờ làm việc được ước tính dựa trên thời gian triển khai, kiểm thử, phân tích kết quả và biên soạn tài liệu trong từng tuần.
+
+Các tài liệu được tổng hợp và cập nhật lên GitHub theo từng đợt nên thời điểm commit không phản ánh toàn bộ thời gian thực hiện công việc.
+
+Thời gian hệ thống tự động thu thập Metrics không được tính toàn bộ vào thời gian làm việc trực tiếp của sinh viên.
