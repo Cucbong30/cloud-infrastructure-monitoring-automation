@@ -61,7 +61,7 @@ U07 không trả lời hai câu mở.
 | U08 | Hệ thống còn hơi giật lag load chậm 1 chút cảm giác chưa trơn tru | Không làm | — |
 | U07 | Không có câu mở | Không có cải tiến từ U07 | — |
 
-Ảnh trước và sau IMP-02: [docs/user-evaluation/screenshots](../../../docs/user-evaluation/screenshots/), commit `a3ac7f5`.
+Ảnh trước và sau IMP-02: [screenshots](screenshots/). Commit code `0e06bba` trên nhánh `application`.
 
 ## Đối chiếu với yêu cầu xác thực
 

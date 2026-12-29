@@ -2,7 +2,7 @@
 
 Ngày rà soát: 27/12/2026.
 
-Hồ sơ dùng lại: [docs/user-evaluation](../../../docs/user-evaluation/). Không điền thêm người tham gia, thời gian, điểm hay phản hồi.
+Hồ sơ dùng lại: [uat/](uat/). Không điền thêm người tham gia, thời gian, điểm hay phản hồi.
 
 ## Đối chiếu yêu cầu GVHD
 
@@ -18,11 +18,11 @@ Ba vai trò đều có người thật. 22 tác vụ đã giao đều Success. K
 
 | Hạng mục | Trạng thái | Nơi lưu |
 | --- | --- | --- |
-| Danh sách người tham gia ẩn danh | Đủ U01–U08 | [participants.md](../../../docs/user-evaluation/participants.md) |
-| Kịch bản và kết quả từng tác vụ | Đủ | [evaluation-plan.md](../../../docs/user-evaluation/evaluation-plan.md), [evaluation-results.md](../../../docs/user-evaluation/evaluation-results.md) |
+| Danh sách người tham gia ẩn danh | Đủ U01–U08 | [participants.md](uat/participants.md) |
+| Kịch bản và kết quả từng tác vụ | Đủ | [evaluation-plan.md](uat/evaluation-plan.md), [evaluation-results.md](uat/evaluation-results.md) |
 | Thời gian thực hiện, tỷ lệ hoàn thành | Đủ | Task Success Rate 100% (22/22). Average Completion Time 01:28 |
 | Phản hồi người dùng và cải tiến thực tế | Đủ | Phản hồi trong evaluation-results.md. IMP-02 đã làm |
-| Hình ảnh hoặc commit của cải tiến | Đủ | [screenshots](../../../docs/user-evaluation/screenshots/), commit `0e06bba` |
+| Hình ảnh hoặc commit của cải tiến | Đủ | [screenshots](screenshots/), commit `0e06bba` |
 
 Chỉ số giữ nguyên từ phiếu U01–U08:
 
@@ -42,6 +42,6 @@ U05 yêu cầu nút bật tắt Auto Remediation. Admin dùng Turn off / Turn on
 
 ## Đối chiếu với bản PDF luận văn cuối
 
-Bản PDF cuối đã có kết quả UAT ở trang 141, 143 và 165. Các trang đó ghi người tham gia U01–U08, 22/22 Success, thời gian trung bình 01:28 và mức hài lòng 4,58. Bản `KLTN_draft.docx` ngày 23/12 là bản thảo cũ, không dùng để kết luận luận văn chưa có UAT.
+Ngày 29/12 em được yêu cầu ghi bản PDF cuối đã có kết quả UAT ở trang 141, 143 và 165, gồm U01–U08, 22/22 Success, 01:28 và 4,58. Bản `KLTN_draft.docx` ngày 23/12 là bản thảo cũ, không dùng để kết luận luận văn chưa có UAT. Chiều 29/12 em không mở lại được file PDF trên máy.
 
 Hạn chế dữ liệu gốc vẫn giữ: không có export Google Forms, ngày phiên trên phiếu chưa đối chiếu được bằng timestamp độc lập. Chi tiết ở [uat-timeline.md](uat-timeline.md).

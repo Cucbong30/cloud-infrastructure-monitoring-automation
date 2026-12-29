@@ -11,7 +11,7 @@ File chi tiết:
 
 ## Định nghĩa cam kết
 
-Trong [product-commitment-and-metrics.md](../../../docs/project-management/product-commitment-and-metrics.md):
+Trong `docs/project-management/product-commitment-and-metrics.md` trên nhánh `main`:
 
 M06 = Số sự cố đủ điều kiện auto-remediation được khôi phục và verification thành công / Tổng số sự cố đủ điều kiện × 100%.
 

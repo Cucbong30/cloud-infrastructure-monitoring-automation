@@ -44,5 +44,5 @@ Máy này không đăng nhập được hệ thống Đề tài. Chưa đẩy đ
 ## Việc đã ghi trên GitHub
 
 - Giữ nguyên nhật ký tuần 1–13 vì tên công cụ Application đã đúng.
-- Thêm [week-14-application-ai.md](../../../docs/ai-usage/application/week-14-application-ai.md) cho tuần 14.
+- Thêm `docs/ai-usage/application/week-14-application-ai.md` cho tuần 14 trên nhánh `main`.
 - Ghi kết quả rà soát này vào báo cáo tuần 14.

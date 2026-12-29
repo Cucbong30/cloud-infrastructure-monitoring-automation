@@ -1,6 +1,6 @@
-# Cách mở portal khi rà soát tuần 14
+# Setup tuần 14
 
-Từ `E:\KLTN`:
+Portal Flask chạy local, SQLite `instance/portal.db`. Cách mở khi portal đang tắt:
 
 ```text
 $env:FLASK_APP = "wsgi"
@@ -8,6 +8,6 @@ $env:FLASK_DEBUG = "0"
 .\.venv\Scripts\flask.exe run --host 127.0.0.1 --port 5000
 ```
 
-Mở `http://localhost:5000`. Không ghi mật khẩu vào file này.
+Ngày 27/12 lab không trả lời. Ngày 29/12 lúc 14:26, cổng `127.0.0.1:5000` DOWN, AZURE01 cổng 22 và 80 DOWN, MON01 và WEB01 cổng 22 DOWN. Cần Infra bật lại lab trước khi demo hoặc thu M05.
 
-Ngày 27/12 lab không trả lời. Cần Infra bật MON01 và các máy lab trước khi demo Monitoring hoặc remediation.
+Không ghi mật khẩu vào file này.

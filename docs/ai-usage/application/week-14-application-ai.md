@@ -3,7 +3,7 @@
 - Sinh viên: Nguyễn Thế Gia Bảo
 - Công cụ: Cursor (Grok)
 - Thời gian: 21/12/2026, 27/12/2026, 28/12/2026 và 29/12/2026
-- Số yêu cầu ghi trong tuần: 13
+- Số yêu cầu ghi trong tuần: 14
 
 ## Mục đích sử dụng
 
@@ -26,6 +26,7 @@ Hoàn thiện hồ sơ UAT, thêm công tắc Auto-remediation theo góp ý ngư
 | 28/12 | Giải thích timeline UAT, xuất phiếu, phân tích lại M06 | Viết timeline, CSV, phân tích M06 36/117 |
 | 28/12 | Rà soát nhật ký AI và cập nhật báo cáo tuần 14 | Giữ Cursor (Grok) cho Application. Gemini Argon 4 chỉ có ở Infrastructure tuần 5–6 |
 | 29/12 | Điền giờ ước tính, sửa chỗ luận văn UAT, chốt báo cáo tuần 14 | Giữ hạn chế dữ liệu UAT. M06 giữ 36/117 = 30,77% |
+| 29/12 chiều | Viết báo cáo tuần 14 theo form tuần 13, kiểm tra lại M05, Azure Portal và UAT, rồi đưa lên GitHub | Không điền số giả. Ghi M05 chưa đạt. Ghi Azure Portal dừng ở trang đăng nhập |
 
 ## Phần sinh viên tự thực hiện
 

@@ -70,6 +70,7 @@ Các nội dung chưa thực hiện được ghi nhận ở trạng thái kế h
 | Nguyễn Thế Gia Bảo | Rà soát dữ liệu UAT và phân tích M06 | 5 giờ (ước tính) |
 | Nguyễn Thế Gia Bảo | Chuẩn bị kịch bản demo Application. Slide Application để sau | 2 giờ (ước tính) |
 | Nguyễn Thế Gia Bảo | Chốt báo cáo tuần 14, điền giờ làm việc, đối chiếu UAT trên bản PDF luận văn | 2 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Kiểm tra lại M05, Azure Portal, UAT, luận văn. Viết báo cáo form tuần 13 | 2 giờ (ước tính) |
 | Cả hai | Hoàn thiện báo cáo khóa luận và chuẩn bị phản biện | — |
 
 ### Đối chiếu lịch sử cập nhật GitHub

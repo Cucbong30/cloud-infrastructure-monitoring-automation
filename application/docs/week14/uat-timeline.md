@@ -2,7 +2,7 @@
 
 Ngày rà soát: 28/12/2026.
 
-Hồ sơ đã công bố: [docs/user-evaluation](../../../docs/user-evaluation/). File xuất phiếu: [uat-raw-data.csv](uat-raw-data.csv).
+Hồ sơ đã công bố: [uat/](uat/). Trên nhánh `main` hồ sơ gốc nằm ở `docs/user-evaluation`. File xuất phiếu: [uat-raw-data.csv](uat-raw-data.csv).
 
 ## Câu hỏi của GVPB
 
@@ -66,6 +66,6 @@ Nguồn thu thập thực tế còn lại là hai phiếu Markdown:
 2. Ngày 18/12, 19/12, 20/12 trên phiếu không kiểm được bằng timestamp độc lập.
 3. Phiếu được điền ngày 21/12, sau khi báo cáo tuần 13 đã ghi chưa có người tham gia.
 4. Không tổ chức phiên bổ sung ngày 28/12. Lab ngày 27/12 không tới được, và không có người tham gia mới để ghi ngày thực tế.
-5. Bản PDF luận văn cuối đã có kết quả UAT ở trang 141, 143 và 165. Bản `KLTN_draft.docx` ngày 23/12 là bản thảo cũ. Hạn chế dữ liệu gốc ở mục 1–4 vẫn giữ.
+5. Ngày 29/12 em được yêu cầu ghi bản PDF cuối đã có kết quả UAT ở trang 141, 143 và 165. Bản `KLTN_draft.docx` ngày 23/12 là bản thảo cũ, phụ lục vẫn ghi chưa có người tham gia. Chiều 29/12 em không mở lại được file PDF trên máy. Hạn chế dữ liệu gốc ở mục 1–4 vẫn giữ.
 
 Không dùng số giả để lấp các hạn chế này.

@@ -1,23 +1,16 @@
 # Tuần 14 — Application
 
-Nguyễn Thế Gia Bảo. Rà soát trước bảo vệ, trả lời câu hỏi GVPB ngày 28/12/2026, chốt ngày 29/12/2026. Slide Application để sau.
+Nguyễn Thế Gia Bảo. Kiểm tra lại chiều 29/12.
 
-| File | Nội dung |
-| --- | --- |
-| [uat-review.md](uat-review.md) | Đối chiếu UAT với yêu cầu GVHD. Dùng lại hồ sơ U01–U08 |
-| [uat-timeline.md](uat-timeline.md) | Timeline UAT, lý do 8 người, hạn chế dữ liệu gốc |
-| [uat-raw-data.csv](uat-raw-data.csv) | Xuất phiếu U01–U08. Không có file Google Forms |
-| [uat-feedback-and-improvements.md](uat-feedback-and-improvements.md) | Ba kịch bản, chỉ số, phản hồi và commit cải tiến |
-| [m06-remediation-analysis.md](m06-remediation-analysis.md) | Phân tích bổ sung 28/12: M06 = 36/117 = 30,77%. Giữ 54/135 để đối chiếu |
-| [remediation-job-details.csv](remediation-job-details.csv) | 145 job, phân loại Automatic, Manual, SUCCESS, FAILED, retry |
-| [remediation-incident-summary.csv](remediation-incident-summary.csv) | 126 incident, mẫu số M06 |
-| [ai-usage-review.md](ai-usage-review.md) | Rà soát nhật ký AI Application tuần 1–13 |
-| [work-hours.md](work-hours.md) | Bảng giờ làm việc tuần 13 và tuần 14. Số giờ ghi ước tính |
-| [application-review.md](application-review.md) | Rà soát SSO, RBAC, lab, Auto-remediation, incident, job, luận văn |
-| [demo-script.md](demo-script.md) | Bảy kịch bản demo Application |
-| [week-14-application.md](week-14-application.md) | Báo cáo tiến độ tuần 14 |
-| [setup/README.md](setup/README.md) | Cách mở portal khi rà soát |
-| [tests/README.md](tests/README.md) | Không chạy lại toàn bộ suite |
-| [screenshots/README.md](screenshots/README.md) | Ảnh UAT dùng lại từ hồ sơ evaluation |
+- Báo cáo: [week-14-application.md](week-14-application.md), [week-14-application.docx](week-14-application.docx)
+- Ảnh: [screenshots](screenshots)
+- Giờ làm việc: [work-hours.md](work-hours.md)
+- Kiểm tra lab 29/12: [lab-check-2026-12-29.md](lab-check-2026-12-29.md)
+- UAT: [uat-review.md](uat-review.md), [uat-timeline.md](uat-timeline.md), [uat/](uat/)
+- M06: [m06-remediation-analysis.md](m06-remediation-analysis.md)
+- Demo: [demo-script.md](demo-script.md)
+- Chuẩn bị tuần cuối: [thesis-prep.md](thesis-prep.md)
+- Công tắc Auto-remediation: https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/commit/0e06bbaa27663f8bd6275a7f4aabff5006c7a00a
+- Thư mục báo cáo: https://github.com/Cucbong30/cloud-infrastructure-monitoring-automation/tree/3b0614feb14f127c76996ce4922bd143cd676f28/application/docs/week14
 
-Hồ sơ UAT gốc: [docs/user-evaluation](../../../docs/user-evaluation/).
+M05 chưa có cửa sổ 24 giờ. AZURE01 chiều 29/12 không trả lời ping, cổng 22 và cổng 80. Azure Portal dừng ở trang đăng nhập. UAT giữ 8 người, 22/22, không điền số mới. Lab và portal lúc 14:26 DOWN.

@@ -61,7 +61,7 @@ Dashboard hiện 5 máy lab, 4 alert, backend Prometheus down vì lab tắt. Aud
 
 ## Đối chiếu số liệu với luận văn đã nộp
 
-Đối chiếu với bản PDF luận văn cuối. Bản `KLTN_draft.docx` ngày 23/12 chỉ dùng để biết bản thảo cũ.
+Đối chiếu với bản PDF luận văn cuối theo yêu cầu ngày 29/12. Bản `KLTN_draft.docx` ngày 23/12 chỉ dùng để biết bản thảo cũ. Chiều 29/12 em không mở lại được file PDF trên máy.
 
 | Số liệu | Luận văn PDF cuối | Hiện tại | Khớp |
 | --- | --- | --- | --- |
@@ -71,7 +71,7 @@ Dashboard hiện 5 máy lab, 4 alert, backend Prometheus down vì lab tắt. Aud
 | Auto | 85 job Auto, 62,04% | Không xuất lại CSV | Giữ số tuần 13 |
 | INC-111 | OPEN | OPEN | Khớp |
 | Job 143, 144, 145 | Manual rồi Auto SUCCESS | Vẫn SUCCESS | Khớp |
-| UAT | Trang 141, 143 và 165: 8 người, 22/22, Satisfaction 4,58 | 8 người, 22/22, Satisfaction 4.58 | Khớp |
+| UAT | Theo yêu cầu 29/12: trang 141, 143 và 165 ghi 8 người, 22/22, Satisfaction 4,58. Chiều 29/12 chưa mở lại PDF | 8 người, 22/22, Satisfaction 4.58 | Hồ sơ UAT khớp. PDF chưa mở lại buổi chiều |
 | Công tắc Auto-remediation | Use case Admin bật tắt tự khắc phục | Đã có trên trang Alerts | Khớp với IMP-02 |
 
 ## Lỗi ảnh hưởng demo
