@@ -58,17 +58,18 @@ Các nội dung chưa thực hiện được ghi nhận ở trạng thái kế h
 | Thành viên | Nội dung công việc | Số giờ |
 |---|---|---:|
 | Đỗ Đặng Thái Bảo | Đánh giá tài nguyên hệ thống, Monitoring Availability, kiểm tra kết nối AZURE01, kiểm thử Auto/Manual Recovery, tổng hợp kết quả và biên soạn tài liệu khóa luận. | 10 giờ (ước tính) |
-| Nguyễn Thế Gia Bảo | Kiểm thử Application, Coverage và Security | — |
-| Nguyễn Thế Gia Bảo | Đánh giá CI/CD và tổng hợp Metrics | — |
-| Nguyễn Thế Gia Bảo | Hoàn thiện tài liệu và báo cáo tuần | — |
+| Nguyễn Thế Gia Bảo | Kiểm thử Application, Coverage và Security | 4 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Đánh giá CI/CD và tổng hợp Metrics | 4 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Thực nghiệm UAT, công tắc Auto-remediation, hoàn thiện tài liệu và báo cáo tuần | 6 giờ (ước tính) |
 
 ### Tuần 14
 
 | Thành viên | Nội dung công việc | Số giờ |
 |---|---|---:|
 | Đỗ Đặng Thái Bảo | Hoàn thiện khóa luận, kiểm tra Azure VM, NIC, NSG, IP Flow Verify, phân tích TCP, đánh giá Monitoring Availability, rà soát tài liệu và chuẩn bị kịch bản demo. | 10 giờ (ước tính) |
-| Nguyễn Thế Gia Bảo | Rà soát dữ liệu UAT và phân tích M06 | — |
-| Nguyễn Thế Gia Bảo | Chuẩn bị kịch bản demo và slide Application | — |
+| Nguyễn Thế Gia Bảo | Rà soát dữ liệu UAT và phân tích M06 | 5 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Chuẩn bị kịch bản demo Application. Slide Application để sau | 2 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Chốt báo cáo tuần 14, điền giờ làm việc, đối chiếu UAT trên bản PDF luận văn | 2 giờ (ước tính) |
 | Cả hai | Hoàn thiện báo cáo khóa luận và chuẩn bị phản biện | — |
 
 ### Đối chiếu lịch sử cập nhật GitHub
