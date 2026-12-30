@@ -31,7 +31,7 @@ Hai thành viên cùng thống nhất kiến trúc, tích hợp hệ thống, ki
 | 12 | Theo roadmap | Cập nhật phân công theo kế hoạch. | Cập nhật phân công theo kế hoạch. | Kế hoạch | — |
 | 13 | Performance & Metrics Evaluation | Đánh giá tài nguyên, Monitoring Availability, Azure Connectivity và so sánh Auto/Manual Recovery. | Đánh giá hiệu năng Application, kiểm thử tự động, Coverage, Security và CI/CD. | Hoàn thành | Báo cáo tuần 13 đã được GVHD duyệt. |
 | 14 | Infrastructure Verification & Defense Preparation | Phân tích kết nối Azure, đánh giá Monitoring 4 giờ, rà soát tài liệu và chuẩn bị demo. | Rà soát UAT, phân tích M06, chuẩn bị kịch bản demo và slide Application. | Đang thực hiện | Bổ sung theo nhận xét GVHD và GVPB. |
-| 15 | Theo roadmap | Cập nhật phân công theo kế hoạch. | Cập nhật phân công theo kế hoạch. | Kế hoạch | — |
+| 15 | UAT bổ sung và chuẩn bị bảo vệ | Bật lab, phối hợp diễn tập demo. | Rà soát tác vụ UAT còn thiếu, ghi hạn chế nếu chưa tổ chức được phiên mới, chuẩn bị demo và giải trình M06, MTTD, MTTR, UAT. Slide Application làm riêng. | Đang thực hiện | Lab ngày 30/12 chưa bật. UAT bổ sung chưa tổ chức. |
 
 ## 4. Công việc chung
 
@@ -72,6 +72,17 @@ Các nội dung chưa thực hiện được ghi nhận ở trạng thái kế h
 | Nguyễn Thế Gia Bảo | Chốt báo cáo tuần 14, điền giờ làm việc, đối chiếu UAT trên bản PDF luận văn | 2 giờ (ước tính) |
 | Nguyễn Thế Gia Bảo | Kiểm tra lại M05, Azure Portal, UAT, luận văn. Viết báo cáo form tuần 13 | 2 giờ (ước tính) |
 | Cả hai | Hoàn thiện báo cáo khóa luận và chuẩn bị phản biện | — |
+
+### Tuần 15
+
+| Thành viên | Nội dung công việc | Số giờ |
+|---|---|---:|
+| Nguyễn Thế Gia Bảo | Kiểm tra lab và portal ngày 30/12 | 0,5 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Rà soát tác vụ UAT còn thiếu của Viewer, Operator, Admin | 1,5 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Lập kế hoạch UAT bổ sung và ghi hạn chế khi lab chưa bật | 1 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Giải trình M06, MTTD, MTTR, UAT và phối hợp diễn tập demo | 2 giờ (ước tính) |
+| Nguyễn Thế Gia Bảo | Viết báo cáo tuần 15, bảng giờ và AI log | 1,5 giờ (ước tính) |
+| Cả hai | Diễn tập demo khi lab được bật lại | — |
 
 ### Đối chiếu lịch sử cập nhật GitHub
 
