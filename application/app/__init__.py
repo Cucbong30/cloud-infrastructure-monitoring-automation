@@ -85,9 +85,11 @@ def create_app(test_config=None):
         except Exception:
             db.session.rollback()
 
+    from app.services.approval_expiry import start_approval_expiry
     from app.services.liveboard import start_live_board
 
     start_live_board(app)
+    start_approval_expiry(app)
 
     @app.get("/healthz")
     def healthz():
@@ -96,6 +98,14 @@ def create_app(test_config=None):
             database = "ok"
         except Exception:
             database = "error"
+        if database == "ok":
+            try:
+                from app.services.approval import expire_pending
+
+                expire_pending()
+            except Exception:
+                db.session.rollback()
+                app.logger.exception("Approval expiry sweep failed")
         body = {"status": "ok" if database == "ok" else "degraded", "database": database}
         return jsonify(body), 200 if database == "ok" else 503
 
