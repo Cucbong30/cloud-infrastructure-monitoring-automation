@@ -8,7 +8,7 @@
 |---|---|
 | Tên tài liệu | Software Requirements Specification |
 | Phiên bản | 1.0 |
-| Ngày cập nhật | 26/11/2026 |
+| Ngày cập nhật | 31/12/2026 |
 | Thành viên | Đỗ Đặng Thái Bảo |
 | Thành viên | Nguyễn Thế Gia Bảo |
 
@@ -140,6 +140,7 @@ Các stakeholder trên là nhóm đối tượng sử dụng mục tiêu của s
 | FR-INV-02 | Hiển thị thông tin máy chủ. | Có hostname, địa chỉ kết nối, hệ điều hành, môi trường và trạng thái. | Must |
 | FR-INV-03 | Quản lý thông tin máy chủ. | Admin có thể quản lý thông tin Inventory theo quyền được cấp. | Must |
 | FR-INV-04 | Kiểm tra dữ liệu đầu vào. | Không chấp nhận hostname hoặc địa chỉ kết nối không hợp lệ theo quy tắc validation. | Must |
+| FR-INV-05 | Maintenance Mode. | Khi máy chủ ở trạng thái maintenance, hệ thống vẫn nhận cảnh báo nhưng bỏ qua Auto-remediation và ghi lý do vào Audit Log. | Must |
 
 ### 6.3. Monitoring Dashboard
 
@@ -156,7 +157,7 @@ Các stakeholder trên là nhóm đối tượng sử dụng mục tiêu của s
 
 | ID | Yêu cầu chức năng | Acceptance Criteria | Ưu tiên |
 |---|---|---|---|
-| FR-ALT-01 | Tiếp nhận cảnh báo từ Alertmanager. | Cảnh báo hợp lệ được tiếp nhận và lưu trên Portal. | Must |
+| FR-ALT-01 | Tiếp nhận cảnh báo từ Alertmanager. | Cảnh báo hợp lệ được tiếp nhận và lưu trên Portal. Webhook chỉ được chấp nhận khi token hợp lệ. Khi chưa cấu hình token, webhook bị từ chối. | Must |
 | FR-ALT-02 | Quản lý trạng thái cảnh báo. | Hiển thị đúng trạng thái Firing và Resolved. | Must |
 | FR-ALT-03 | Phân loại mức độ cảnh báo. | Cảnh báo được phân loại theo severity đã cấu hình. | Must |
 | FR-ALT-04 | Hạn chế cảnh báo trùng lặp. | Các lần gửi lại cùng một cảnh báo đang hoạt động không tạo bản ghi trùng không cần thiết. | Must |
@@ -204,7 +205,7 @@ Các stakeholder trên là nhóm đối tượng sử dụng mục tiêu của s
 | FR-APR-02 | Thực thi action LOW. | Action LOW được thực thi trực tiếp nếu đáp ứng các điều kiện kiểm soát khác. | Must |
 | FR-APR-03 | Yêu cầu approval cho MEDIUM và HIGH. | Không tạo execution job trước khi yêu cầu được Admin phê duyệt. | Must |
 | FR-APR-04 | Kiểm soát quyền yêu cầu. | Operator được yêu cầu MEDIUM nhưng không được yêu cầu HIGH. | Must |
-| FR-APR-05 | Kiểm soát quyền phê duyệt. | Chỉ Admin được approve hoặc reject request. | Must |
+| FR-APR-05 | Kiểm soát quyền phê duyệt. | Chỉ Admin được approve hoặc reject request. Người tạo request không được tự phê duyệt request MEDIUM hoặc HIGH của chính mình. | Must |
 | FR-APR-06 | Xử lý yêu cầu hết hạn. | Request Pending hết hạn sau 5 phút và không được thực thi. | Must |
 | FR-APR-07 | Xử lý yêu cầu bị từ chối. | Request Rejected không gọi Ansible playbook. | Must |
 | FR-APR-08 | Lưu lịch sử phê duyệt. | Ghi nhận requester, approver, decision, timestamp và action. | Must |
@@ -227,7 +228,7 @@ Các stakeholder trên là nhóm đối tượng sử dụng mục tiêu của s
 | ID | Yêu cầu chức năng | Acceptance Criteria | Ưu tiên |
 |---|---|---|---|
 | FR-NOT-01 | Gửi Email thông báo. | Hệ thống gửi yêu cầu gửi Email thông qua Microsoft Graph. | Must |
-| FR-NOT-02 | Phân loại người nhận. | Email được gửi đến Distribution Group tương ứng với Critical, Warning hoặc Info. | Must |
+| FR-NOT-02 | Phân loại người nhận. | Email cảnh báo và email kết quả remediation gửi tới Distribution Group Critical, Warning hoặc Info. Email yêu cầu phê duyệt gửi tới Admin. Email kết quả phê duyệt gửi tới người yêu cầu. | Must |
 | FR-NOT-03 | Hiển thị nội dung sự cố. | Email có target, service, event, timestamp, action và trạng thái xử lý. | Must |
 | FR-NOT-04 | Xử lý lỗi Notification. | Lỗi gửi Email được ghi nhận nhưng không làm gián đoạn remediation đang thực thi. | Must |
 

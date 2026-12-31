@@ -8,7 +8,7 @@
 |---|---|
 | Tên tài liệu | Software Design Description |
 | Phiên bản | 1.2 |
-| Ngày cập nhật | 19/12/2026 |
+| Ngày cập nhật | 31/12/2026 |
 | Trạng thái | Đã cập nhật theo phiên bản triển khai |
 | Infrastructure / System / Cloud | Đỗ Đặng Thái Bảo |
 | Application / Integration | Nguyễn Thế Gia Bảo |
@@ -445,6 +445,8 @@ Action LOW chỉ được tự động thực thi khi đáp ứng Auto-remediati
 10. Cập nhật kết quả Job và Incident.
 11. Ghi nhận Audit Log và gửi Notification.
 
+Khi máy chủ có trạng thái `maintenance`, Auto-remediation không chạy. Cảnh báo vẫn được lưu. Hệ thống ghi Audit Log `auto_remediation.skipped` với lý do `maintenance`. Monitoring tiếp tục. Tác vụ thủ công không bị chặn chỉ vì máy đang bảo trì: Operator hoặc Admin vẫn request hoặc chạy action theo quyền và Risk Level. Chi tiết đối chiếu `app/services/remediation.py`.
+
 ### 10.5. Remediation Result
 
 | Kết quả | Điều kiện | Cách xử lý |
@@ -536,13 +538,16 @@ Các action MEDIUM và HIGH phải được phê duyệt trước khi tạo exec
 ### 11.4. Approval Constraints
 
 - Chỉ Admin được approve hoặc reject.
+- Người tạo request không được approve hoặc reject chính request đó. `requester_id` phải khác `approver_id` với action MEDIUM và HIGH.
+- Backend kiểm tra điều kiện này cả khi gọi trực tiếp API. Nút Approve bị ẩn với người tạo request.
+- Tự phê duyệt bị từ chối được ghi Audit Log `permission.denied`.
 - Request Pending có thời hạn 5 phút.
-- Request hết hạn không được phê duyệt để thực thi.
+- Backend gọi `expire_pending()` trước khi approve hoặc thực thi. Request hết hạn không được phê duyệt và không tạo job.
+- Khi không có người mở Portal, vòng nền `approval-expiry` và `/healthz` vẫn chuyển request quá hạn sang `APPROVAL_EXPIRED`. `decision_at` ghi thời điểm hết hạn.
 - Approval hợp lệ không được sử dụng để bỏ qua Pre-check hoặc Verification.
 - Request bị từ chối hoặc hết hạn không được tạo execution job.
 - Quyết định approval và kết quả remediation được quản lý riêng.
-
-Thiết kế hiện tại cho phép Admin yêu cầu và phê duyệt action theo quyền. Chưa áp dụng bắt buộc cơ chế phê duyệt bởi một Admin độc lập với requester.
+- Lịch sử request đã thực hiện trước khi áp dụng tách requester và approver được giữ nguyên.
 
 ### 11.5. Approval Activity Diagram
 
@@ -564,6 +569,7 @@ Module liên kết dữ liệu Monitoring, Alert, Automation Job và Audit Trail
 |---|---|---|
 | OPEN | Người vận hành tiếp nhận | ACKNOWLEDGED |
 | OPEN | Remediation bắt đầu | IN_PROGRESS |
+| OPEN | Xác nhận dịch vụ đã phục hồi | RESOLVED |
 | ACKNOWLEDGED | Remediation bắt đầu | IN_PROGRESS |
 | IN_PROGRESS | Retry đang thực hiện | IN_PROGRESS |
 | IN_PROGRESS | Xử lý kết thúc nhưng chưa phục hồi | OPEN hoặc ACKNOWLEDGED |
@@ -576,10 +582,13 @@ Module liên kết dữ liệu Monitoring, Alert, Automation Job và Audit Trail
 |---|---|---|
 | OPEN | Người vận hành tiếp nhận | ACKNOWLEDGED |
 | OPEN | Auto-remediation bắt đầu | IN_PROGRESS |
+| OPEN | Xác nhận dịch vụ đã phục hồi | RESOLVED |
 | ACKNOWLEDGED | Bắt đầu xử lý | IN_PROGRESS |
+| ACKNOWLEDGED | Xác nhận dịch vụ đã phục hồi | RESOLVED |
 | IN_PROGRESS | Verification thành công | RESOLVED |
-| IN_PROGRESS | Execution hoặc Verification thất bại | IN_PROGRESS |
-| IN_PROGRESS | Cần người vận hành can thiệp | IN_PROGRESS, ghi nhận Manual Required |
+| IN_PROGRESS | Execution hoặc Verification thất bại, chưa acknowledge | OPEN |
+| IN_PROGRESS | Execution hoặc Verification thất bại, đã acknowledge | ACKNOWLEDGED |
+| IN_PROGRESS | Cần người vận hành can thiệp | OPEN hoặc ACKNOWLEDGED, ghi nhận Manual Required |
 | RESOLVED | Người có quyền xác nhận đóng | CLOSED |
 
 Manual Required là kết quả hoặc điều kiện xử lý, không bắt buộc phải trở thành một trạng thái riêng trong Incident Lifecycle.
@@ -688,7 +697,11 @@ File chứa credential thực tế không được commit lên GitHub hoặc đ�
 
 ### 13.6. Integration Security
 
-Webhook từ Alertmanager cần được giới hạn nguồn truy cập và kiểm tra dữ liệu đầu vào.
+Webhook từ Alertmanager dùng `POST /api/alerts/webhook`. Token truyền bằng header `X-Webhook-Token` hoặc `Authorization: Bearer`.
+
+`ALERTMANAGER_WEBHOOK_TOKEN` bắt buộc trong môi trường triển khai. Khi chưa cấu hình token, webhook bị từ chối HTTP 401. Token thiếu hoặc sai cũng bị từ chối. Webhook bị từ chối không tạo Incident hoặc Job.
+
+Token thật không ghi vào GitHub, source code hoặc log. `.env.example` chỉ chứa giá trị mẫu.
 
 Các integration endpoint phải có cơ chế xử lý timeout, dữ liệu không hợp lệ và lỗi kết nối.
 
@@ -712,7 +725,9 @@ Application xác định sự kiện, severity, nhóm người nhận và nội 
 | Warning | KLTN-Alert-Warning | Remediation Started, Retry, Management Blocked |
 | Info | KLTN-Alert-Info | Remediation Success, Service Resolved |
 
-Các thông báo liên quan đến Approval được điều phối đến Admin hoặc người nhận phù hợp với loại sự kiện.
+Email cảnh báo và email kết quả remediation đi theo Distribution Group theo mức nghiêm trọng ở bảng trên.
+
+Email yêu cầu phê duyệt gửi tới địa chỉ email của các tài khoản Admin đang active. Email kết quả phê duyệt, gồm Approved, Rejected và Expired, gửi tới người yêu cầu. Hai luồng này tách khỏi Distribution Group cảnh báo. Đối chiếu `app/services/notify.py`: `_approval_recipients`.
 
 ### 14.3. Notification Content
 

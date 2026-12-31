@@ -22,7 +22,7 @@ Email dùng Microsoft Graph đã cấu hình từ Tuần 7. Email có Request ID
 | Approve hoặc Reject MEDIUM | Không | Không | Có |
 | Approve hoặc Reject HIGH | Không | Không | Có |
 
-Operator không tự duyệt request của mình hay của người khác. Admin trong lab được duyệt cả request do chính Admin tạo, vì môi trường có một tài khoản quản trị. Viewer bị từ chối ở backend bằng HTTP 403, không chỉ bằng việc ẩn nút.
+Operator không tự duyệt request của mình hay của người khác. Admin cũng không được approve hoặc reject request do chính mình tạo. Cần một Admin khác. Viewer bị từ chối ở backend bằng HTTP 403, không chỉ bằng việc ẩn nút.
 
 ## 3. Phân loại rủi ro
 

@@ -3,7 +3,8 @@
 **Đề tài:** Xây dựng hệ thống giám sát và tự động hóa vận hành hạ tầng trong môi trường Hybrid Cloud  
 **Phụ trách Application:** Nguyễn Thế Gia Bảo  
 **Nguồn yêu cầu:** [SRS.md](SRS.md)  
-**Nguồn thiết kế:** [SDD.md](SDD.md)
+**Nguồn thiết kế:** [SDD.md](SDD.md)  
+**Ngày cập nhật:** 31/12/2026
 
 Mức độ:
 
@@ -23,13 +24,14 @@ Mức độ:
 | FR-INV-02 | Hostname, địa chỉ, OS, môi trường | SDD 8 | DG-04 | Đã triển khai |
 | FR-INV-03 | Admin quản lý inventory | SDD 7 | DG-03 | Đã triển khai |
 | FR-INV-04 | Kiểm tra dữ liệu đầu vào | SDD 7 | DG-04 | Đã triển khai |
+| FR-INV-05 | Maintenance Mode bỏ qua Auto-remediation | SDD 10.4 | DG-05 | Đã triển khai. `maybe_remediate` bỏ qua máy `maintenance`, ghi `auto_remediation.skipped`. Test `test_maintenance_still_stores_the_alert_and_skips_auto`, `test_maintenance_skips_auto_and_keeps_the_alert`. |
 | FR-MON-01 | CPU, RAM, Disk, Uptime từ exporter | SDD 9.2 | DG-01, DG-02 | Đã triển khai |
 | FR-MON-02 | Dashboard lấy số liệu thật | SDD 9.1 | DG-08 | Đã triển khai |
 | FR-MON-03 | Healthy, Degraded, Unreachable | SDD 9.3 | DG-01 | Đã triển khai |
 | FR-MON-04 | Giám sát dịch vụ | SDD 9.2 | DG-02, DG-05 | Đã triển khai |
 | FR-MON-05 | Không báo Healthy khi mất metrics | SDD 9.3 | DG-08 | Đã triển khai |
 | FR-MON-06 | Biểu đồ Grafana | SDD 9.1 | DG-08 | Đã triển khai trên MON01 |
-| FR-ALT-01 | Nhận webhook Alertmanager | SDD 9.4 | DG-05 | Đã triển khai |
+| FR-ALT-01 | Nhận webhook Alertmanager | SDD 9.4, 13.6 | DG-05 | Đã triển khai. Token bắt buộc. Test `test_webhook_without_token_is_rejected`, `test_webhook_with_invalid_token_is_rejected`, `test_webhook_with_valid_token_is_accepted`, `test_webhook_is_rejected_when_server_token_is_not_configured`. |
 | FR-ALT-02 | Firing và Resolved | SDD 9.5 | DG-04, DG-07 | Đã triển khai. Thêm `acknowledged`. |
 | FR-ALT-03 | Severity | SDD 9.4, 14.2 | DG-04 | Đã triển khai |
 | FR-ALT-04 | Chống trùng theo fingerprint và cửa sổ `starts_at` | SDD 9.4 | DG-04, DG-07 | Đã triển khai |
@@ -57,8 +59,8 @@ Mức độ:
 | FR-APR-02 | LOW chạy trực tiếp | SDD 11.1 | DG-06 | Đã triển khai |
 | FR-APR-03 | MEDIUM và HIGH chưa có job khi chưa duyệt | SDD 11 | DG-04, DG-06 | Đã triển khai |
 | FR-APR-04 | Operator không request HIGH | SDD 11.1 | DG-03, DG-06 | Đã triển khai |
-| FR-APR-05 | Chỉ Admin approve hoặc reject | SDD 11.4 | DG-06 | Đã triển khai |
-| FR-APR-06 | Hết hạn sau 5 phút | SDD 11.4 | DG-06 | Đã triển khai |
+| FR-APR-05 | Chỉ Admin approve hoặc reject. Requester không tự duyệt | SDD 11.4 | DG-06 | Đã triển khai. `can_decide` yêu cầu `requester_id != approver_id`. Test `test_admin_cannot_approve_own_request`, `test_second_admin_can_approve_another_admins_request`. |
+| FR-APR-06 | Hết hạn sau 5 phút | SDD 11.4 | DG-06 | Đã triển khai. `expire_pending`, vòng nền và `/healthz`. Test `test_expired_approval_is_not_executed`, `test_expired_request_cannot_be_approved_and_creates_no_job`, `test_healthz_expires_pending_requests_without_opening_the_approval_page`. |
 | FR-APR-07 | Rejected không gọi Ansible | SDD 11.3 | DG-06 | Đã triển khai |
 | FR-APR-08 | Lưu requester, approver, decision, thời gian, action | SDD 15 | DG-04, DG-06 | Đã triển khai |
 | FR-INC-01 | Tạo incident từ alert và target | SDD 12.4 | DG-04, DG-07 | Đã triển khai |
@@ -70,7 +72,7 @@ Mức độ:
 | FR-INC-07 | Sự cố tái diễn tạo incident mới | SDD 12.5 | DG-07 | Đã triển khai |
 | FR-INC-08 | Màn hình lịch sử incident | SDD 12.6 | DG-07 | Đã triển khai Incident Timeline |
 | FR-NOT-01 | Gửi mail qua Microsoft Graph | SDD 14.1 | DG-08 | Đã triển khai |
-| FR-NOT-02 | Nhóm Critical, Warning, Info | SDD 14.2 | DG-06 | Đã triển khai cho kết quả chạy. Mail duyệt đi tới Admin hoặc requester. |
+| FR-NOT-02 | Mail cảnh báo theo severity. Mail approval gửi Admin hoặc requester | SDD 14.2 | DG-06 | Đã triển khai. `notify.py`: approval_requested tới Admin, kết quả duyệt tới requester. |
 | FR-NOT-03 | Email có target, service, thời gian, action, trạng thái | SDD 14.3 | DG-06 | Đã triển khai. Mail duyệt thêm Request ID và risk. |
 | FR-NOT-04 | Lỗi mail không dừng remediation | SDD 14.4 | DG-05 | Đã triển khai |
 | FR-AUD-01 | Actor, role, action, target, thời gian, kết quả | SDD 15 | DG-04 | Đã triển khai |
@@ -86,7 +88,7 @@ Mức độ:
 | RULE-01 | Viewer không đổi hệ thống | DG-03 | Đã triển khai |
 | RULE-02 | Operator chạy LOW và request MEDIUM | DG-06 | Đã triển khai |
 | RULE-03 | Operator không request HIGH và không duyệt | DG-06 | Đã triển khai |
-| RULE-04 | Chỉ Admin duyệt MEDIUM và HIGH | DG-06 | Đã triển khai |
+| RULE-04 | Chỉ Admin duyệt MEDIUM và HIGH. Requester không tự duyệt | DG-06 | Đã triển khai |
 | RULE-05 | Ngoài allow-list không chạy | DG-05 | Đã triển khai |
 | RULE-06 | Auto không chạy MEDIUM và HIGH | DG-06 | Đã triển khai |
 | RULE-07 | Mất management channel thì không gọi playbook | DG-05 | Đã triển khai |
